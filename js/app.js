@@ -934,7 +934,7 @@ function fecharModalSuave(modalId) {
         }
       };
 
-           // 1. Gráfico de Marcas (ranking em barras horizontais)
+      // 1. Gráfico de Marcas (ranking em barras horizontais)
       const contagemMarcas = {};
       relogios.forEach(r => { const m = (r.marca || 'Outros').toUpperCase(); contagemMarcas[m] = (contagemMarcas[m] || 0) + 1; });
       const totalMarcasDistintas = Object.keys(contagemMarcas).length;
@@ -995,6 +995,7 @@ function fecharModalSuave(modalId) {
           }
         }
       });
+
       // 2. Gráfico de Estilos e Categorias
       const contagemTipos = {};
       relogios.forEach(r => { const t = r.tipo ? r.tipo.trim() : 'Geral'; contagemTipos[t] = (contagemTipos[t] || 0) + 1; });
