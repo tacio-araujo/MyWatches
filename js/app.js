@@ -72,12 +72,18 @@ const modoVisitante = urlParams.has('share');
       } catch (err) {}
     }
 // HELPERS PARA ANIMAÇÃO DE MODAIS
+const _focoAntesDoModal = {};
+
 function abrirModalSuave(modalId) {
   const el = document.getElementById(modalId);
   if (!el) return;
+  _focoAntesDoModal[modalId] = document.activeElement;
   el.classList.remove('hidden');
   el.classList.remove('modal-closed');
   if (window.lucide) lucide.createIcons();
+  const dlg = el.querySelector('[role="dialog"]') || el;
+  if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
+  setTimeout(() => dlg.focus({ preventScroll: true }), 30);
 }
 
 function fecharModalSuave(modalId) {
@@ -85,6 +91,9 @@ function fecharModalSuave(modalId) {
   if (!el) return;
   el.classList.add('modal-closed');
   el.classList.add('hidden');
+  const anterior = _focoAntesDoModal[modalId];
+  delete _focoAntesDoModal[modalId];
+  if (anterior && anterior.focus && document.contains(anterior)) anterior.focus({ preventScroll: true });
 }
 
     const CONFIG = { 
@@ -593,18 +602,18 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-60 sm:h-64 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onclick="abrirGaleriaRelogio('${r.id}')" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 ${renderTriRatingBadge(r)}
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-2.5 left-2.5 bg-rose-500/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 z-10 shadow"><i data-lucide="gift" class="w-3 h-3"></i> Presente</span>` : ''}
                 ${r.tipo ? `<span class="absolute bottom-2.5 left-2.5 bg-black/75 border border-slate-700/60 text-slate-300 text-[10px] px-2 py-0.5 rounded tracking-wide z-10">${r.tipo}</span>` : ''}
                 ${fotosQtd > 1 ? `
-                  <button onclick="mudarFotoCard('${r.id}', -1, event)" title="Foto Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                  <button onclick="mudarFotoCard('${r.id}', 1, event)" title="Próxima Foto" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                  <button data-action="mudarFotoCard" data-args='["${r.id}",-1]' data-event title="Foto Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <button data-action="mudarFotoCard" data-args='["${r.id}",1]' data-event title="Próxima Foto" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                   <span id="card-photo-idx-${r.id}" class="absolute bottom-2.5 right-2.5 bg-black/70 backdrop-blur text-[9px] text-slate-300 px-1.5 py-0.5 rounded font-mono z-10 pointer-events-none">1/${fotosQtd}</span>
                 ` : ''}
               </div>
               <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhes('${r.id}')" title="Ver Ficha Técnica">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <div class="flex justify-between items-baseline">
                     <p class="text-[11px] uppercase tracking-widest text-sky-600 dark:text-sky-400 font-bold group-hover/title:text-sky-300 transition">${r.marca}</p>
                     <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">${r.calibre || ''}</span>
@@ -617,7 +626,7 @@ function fecharModalSuave(modalId) {
                     <span class="truncate">Entrou para a coleção: <strong class="text-slate-800 dark:text-slate-200 font-medium">${formatarData(r.data_compra)}</strong></span>
                   </div>
                   ${!modoVisitante ? `
-                    <button onclick="editarRelogio('${r.id}')" title="Editar Relógio" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0 ml-2">
+                    <button data-action="editarRelogio" data-args='["${r.id}"]' title="Editar Relógio" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0 ml-2">
                       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     </button>
                   ` : ''}
@@ -630,23 +639,23 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-36 sm:h-44 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onclick="abrirGaleriaRelogio('${r.id}')" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1.5 right-1.5">${renderTriRatingBadge(r, true)}</div>
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-1.5 left-1.5 bg-rose-500/90 text-white p-1 rounded-full flex items-center justify-center z-10 shadow" title="Presente"><i data-lucide="gift" class="w-3 h-3"></i></span>` : ''}
                 ${fotosQtd > 1 ? `
-                  <button onclick="mudarFotoCard('${r.id}', -1, event)" class="absolute left-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
-                  <button onclick="mudarFotoCard('${r.id}', 1, event)" class="absolute right-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+                  <button data-action="mudarFotoCard" data-args='["${r.id}",-1]' data-event class="absolute left-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
+                  <button data-action="mudarFotoCard" data-args='["${r.id}",1]' data-event class="absolute right-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
                 ` : ''}
               </div>
               <div class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhes('${r.id}')" title="Ver Ficha Técnica">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <p class="text-[9px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</p>
                   <h3 class="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-sky-400 transition">${r.modelo}</h3>
                 </div>
                 <div class="mt-2 pt-1.5 border-t border-slate-200/80 dark:border-[#132238] flex items-center justify-between text-[9px] text-slate-400">
                   <span class="truncate">${formatarData(r.data_compra)}</span>
                   ${!modoVisitante ? `
-                    <button onclick="editarRelogio('${r.id}')" title="Editar" class="p-1 rounded text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0">
+                    <button data-action="editarRelogio" data-args='["${r.id}"]' title="Editar" class="p-1 rounded text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0">
                       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     </button>
                   ` : ''}
@@ -658,20 +667,20 @@ function fecharModalSuave(modalId) {
         if (modoVisualizacao === 'grid-3') {
           return `
             <div class="card-navy rounded-lg overflow-hidden flex flex-col justify-between">
-              <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" onclick="abrirGaleriaRelogio('${r.id}')" title="Ver Fotos">
+              <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos">
                 <img src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1 right-1">${renderTriRatingBadge(r, true)}</div>
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-1 left-1 bg-rose-500/90 text-white p-0.5 rounded-full flex items-center justify-center z-10 shadow" title="Presente"><i data-lucide="gift" class="w-2.5 h-2.5"></i></span>` : ''}
               </div>
               <div class="p-1.5 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhes('${r.id}')" title="Ver Ficha Técnica">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <p class="text-[8px] uppercase tracking-tighter text-sky-500 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</p>
                   <h4 class="text-[10px] font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-sky-400 transition">${r.modelo}</h4>
                 </div>
                 <div class="mt-1 flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-[#132238] text-[8px] text-slate-400">
                   <span class="truncate">${formatarData(r.data_compra)}</span>
                   ${!modoVisitante ? `
-                    <button onclick="editarRelogio('${r.id}')" title="Editar" class="text-slate-400 hover:text-sky-400 p-0.5 transition flex-shrink-0">
+                    <button data-action="editarRelogio" data-args='["${r.id}"]' title="Editar" class="text-slate-400 hover:text-sky-400 p-0.5 transition flex-shrink-0">
                       <i data-lucide="edit-3" class="w-3 h-3"></i>
                     </button>
                   ` : ''}
@@ -684,8 +693,8 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${fotoPrincipal}" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" onclick="abrirGaleriaRelogio('${r.id}')" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
-                <div class="min-w-0 cursor-pointer group/title" onclick="abrirDetalhes('${r.id}')" title="Ver Ficha Técnica">
+                <img src="${fotoPrincipal}" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <div class="min-w-0 cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</span>
                     ${renderTriRatingBadge(r, true)}
@@ -701,7 +710,7 @@ function fecharModalSuave(modalId) {
               </div>
               <div class="flex items-center flex-shrink-0">
                 ${!modoVisitante ? `
-                  <button onclick="editarRelogio('${r.id}')" title="Editar" class="p-2 rounded-lg bg-slate-100 dark:bg-[#0b1626] border border-slate-200 dark:border-[#1b2f4d] text-slate-400 hover:text-sky-500 transition">
+                  <button data-action="editarRelogio" data-args='["${r.id}"]' title="Editar" class="p-2 rounded-lg bg-slate-100 dark:bg-[#0b1626] border border-slate-200 dark:border-[#1b2f4d] text-slate-400 hover:text-sky-500 transition">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   </button>
                 ` : ''}
@@ -722,7 +731,7 @@ function fecharModalSuave(modalId) {
       else if (modoVisualizacao === 'list') grid.className = "flex flex-col gap-2 sm:gap-2.5";
 
       if (bancoDados.caixas.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500"><i data-lucide="package" class="w-10 h-10 mx-auto mb-2 opacity-40"></i><p>Nenhuma caixa catalogada.</p><button onclick="abrirModalCaixa()" class="mt-2 text-amber-500 hover:underline text-xs">Adicionar a primeira caixa</button></div>`;
+        grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500"><i data-lucide="package" class="w-10 h-10 mx-auto mb-2 opacity-40"></i><p>Nenhuma caixa catalogada.</p><button data-action="abrirModalCaixa" class="mt-2 text-amber-500 hover:underline text-xs">Adicionar a primeira caixa</button></div>`;
         lucide.createIcons(); 
         return;
       }
@@ -735,17 +744,17 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-60 sm:h-64 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onclick="abrirGaleriaCaixa('${c.id}')" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-2.5 right-2.5 bg-black/80 backdrop-blur border border-slate-700/60 px-2.5 py-1 rounded-full text-[10px] font-semibold text-amber-300 z-10">${c.capacidade} Posições</span>
                 ${c.status ? `<span class="absolute bottom-2.5 left-2.5 bg-black/75 border border-slate-700/60 text-slate-300 text-[10px] px-2 py-0.5 rounded z-10">${c.status}</span>` : ''}
                 ${fotosQtd > 1 ? `
-                  <button onclick="mudarFotoCardCaixa('${c.id}', -1, event)" title="Foto Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                  <button onclick="mudarFotoCardCaixa('${c.id}', 1, event)" title="Próxima Foto" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                  <button data-action="mudarFotoCardCaixa" data-args='["${c.id}",-1]' data-event title="Foto Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <button data-action="mudarFotoCardCaixa" data-args='["${c.id}",1]' data-event title="Próxima Foto" class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/85 text-white/80 hover:text-white border border-slate-700/50 p-2 sm:p-1.5 rounded-full backdrop-blur-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 z-20"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                   <span id="caixa-card-photo-idx-${c.id}" class="absolute bottom-2.5 right-2.5 bg-black/70 backdrop-blur text-[9px] text-slate-300 px-1.5 py-0.5 rounded font-mono z-10 pointer-events-none">1/${fotosQtd}</span>
                 ` : ''}
               </div>
               <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhesCaixa('${c.id}')" title="Ver Detalhes da Caixa">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhesCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Detalhes da Caixa">
                   <div class="flex justify-between items-baseline">
                     <p class="text-[11px] uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold group-hover/title:text-amber-300 transition">Estojo / Caixa</p>
                     <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">${c.capacidade} slots</span>
@@ -759,7 +768,7 @@ function fecharModalSuave(modalId) {
                     <span class="truncate">Início: <strong class="text-slate-800 dark:text-slate-200 font-medium">${formatarData(c.data_aquisicao)}</strong></span>
                   </div>
                   ${!modoVisitante ? `
-                    <button onclick="editarCaixa('${c.id}')" title="Editar Caixa" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0 ml-2">
+                    <button data-action="editarCaixa" data-args='["${c.id}"]' title="Editar Caixa" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0 ml-2">
                       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     </button>
                   ` : ''}
@@ -772,22 +781,22 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-36 sm:h-44 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" onclick="abrirGaleriaCaixa('${c.id}')" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur px-2 py-0.5 rounded-full text-[9px] font-bold text-amber-300 z-10">${c.capacidade} slots</span>
                 ${fotosQtd > 1 ? `
-                  <button onclick="mudarFotoCardCaixa('${c.id}', -1, event)" class="absolute left-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
-                  <button onclick="mudarFotoCardCaixa('${c.id}', 1, event)" class="absolute right-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+                  <button data-action="mudarFotoCardCaixa" data-args='["${c.id}",-1]' data-event class="absolute left-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
+                  <button data-action="mudarFotoCardCaixa" data-args='["${c.id}",1]' data-event class="absolute right-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
                 ` : ''}
               </div>
               <div class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhesCaixa('${c.id}')" title="Ver Detalhes">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhesCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Detalhes">
                   <p class="text-[9px] uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold truncate group-hover/title:text-amber-300 transition">Caixa</p>
                   <h3 class="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-amber-400 transition">${c.nome}</h3>
                 </div>
                 <div class="mt-2 pt-1.5 border-t border-slate-200/80 dark:border-[#132238] flex items-center justify-between text-[9px] text-slate-400">
                   <span class="truncate">${formatarData(c.data_aquisicao)}</span>
                   ${!modoVisitante ? `
-                    <button onclick="editarCaixa('${c.id}')" title="Editar" class="p-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0">
+                    <button data-action="editarCaixa" data-args='["${c.id}"]' title="Editar" class="p-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex-shrink-0">
                       <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     </button>
                   ` : ''}
@@ -799,19 +808,19 @@ function fecharModalSuave(modalId) {
         if (modoVisualizacao === 'grid-3') {
           return `
             <div class="card-navy rounded-lg overflow-hidden flex flex-col justify-between">
-              <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" onclick="abrirGaleriaCaixa('${c.id}')" title="Ver Fotos">
+              <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Fotos">
                 <img src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-1 right-1 bg-black/80 px-1.5 py-0.2 rounded text-[8px] font-bold text-amber-300">${c.capacidade}p</span>
               </div>
               <div class="p-1.5 flex flex-col justify-between">
-                <div class="cursor-pointer group/title" onclick="abrirDetalhesCaixa('${c.id}')" title="Ver Detalhes">
+                <div class="cursor-pointer group/title" data-action="abrirDetalhesCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Detalhes">
                   <p class="text-[8px] uppercase tracking-tighter text-amber-500 font-bold truncate group-hover/title:text-amber-300 transition">Caixa</p>
                   <h4 class="text-[10px] font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-amber-400 transition">${c.nome}</h4>
                 </div>
                 <div class="mt-1 flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-[#132238] text-[8px] text-slate-400">
                   <span class="truncate">${formatarData(c.data_aquisicao)}</span>
                   ${!modoVisitante ? `
-                    <button onclick="editarCaixa('${c.id}')" title="Editar" class="text-slate-400 hover:text-amber-400 p-0.5 transition flex-shrink-0">
+                    <button data-action="editarCaixa" data-args='["${c.id}"]' title="Editar" class="text-slate-400 hover:text-amber-400 p-0.5 transition flex-shrink-0">
                       <i data-lucide="edit-3" class="w-3 h-3"></i>
                     </button>
                   ` : ''}
@@ -824,8 +833,8 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${fotoCapa}" alt="${c.nome}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" onclick="abrirGaleriaCaixa('${c.id}')" title="Ver Fotos" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
-                <div class="min-w-0 cursor-pointer group/title" onclick="abrirDetalhesCaixa('${c.id}')" title="Ver Detalhes">
+                <img src="${fotoCapa}" alt="${c.nome}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <div class="min-w-0 cursor-pointer group/title" data-action="abrirDetalhesCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Detalhes">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold truncate group-hover/title:text-amber-300 transition">Estojo / Caixa</span>
                     <span class="bg-amber-500/20 text-amber-300 text-[8px] font-bold px-1.5 py-0.5 rounded border border-amber-500/30">${c.capacidade} Posições</span>
@@ -840,7 +849,7 @@ function fecharModalSuave(modalId) {
               </div>
               <div class="flex items-center flex-shrink-0">
                 ${!modoVisitante ? `
-                  <button onclick="editarCaixa('${c.id}')" title="Editar" class="p-2 rounded-lg bg-slate-100 dark:bg-[#0b1626] border border-slate-200 dark:border-[#1b2f4d] text-slate-400 hover:text-amber-500 transition">
+                  <button data-action="editarCaixa" data-args='["${c.id}"]' title="Editar" class="p-2 rounded-lg bg-slate-100 dark:bg-[#0b1626] border border-slate-200 dark:border-[#1b2f4d] text-slate-400 hover:text-amber-500 transition">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   </button>
                 ` : ''}
@@ -1303,7 +1312,7 @@ function fecharModalSuave(modalId) {
       const thumbs = document.getElementById('galeria-thumbs');
       if (thumbs) {
         thumbs.innerHTML = midiasGaleriaModal.map((m, i) => `
-          <div onclick="pularParaMidiaGaleria(${i})" class="relative flex-shrink-0 cursor-pointer rounded-lg overflow-hidden border-2 ${i === indiceGaleriaModal ? 'border-sky-500 ring-2 ring-sky-500/40' : 'border-slate-800 opacity-60 hover:opacity-100'} w-12 h-12 bg-black">
+          <div data-action="pularParaMidiaGaleria" data-args='[${i}]' role="button" tabindex="0" aria-label="Ir para a mídia ${i + 1}" class="relative flex-shrink-0 cursor-pointer rounded-lg overflow-hidden border-2 ${i === indiceGaleriaModal ? 'border-sky-500 ring-2 ring-sky-500/40' : 'border-slate-800 opacity-60 hover:opacity-100'} w-12 h-12 bg-black">
             ${m.tipo === 'video' ? `
               <video src="${m.url}" class="w-full h-full object-cover"></video>
               <div class="absolute inset-0 flex items-center justify-center bg-black/40"><i data-lucide="play" class="w-3.5 h-3.5 text-white"></i></div>
@@ -1408,7 +1417,7 @@ function fecharModalSuave(modalId) {
       grid.innerHTML = midias.map((m, idx) => {
         if (m.tipo === 'foto') {
           return `
-            <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer" onclick="iniciarVisualizadorMidas(obterMidiasGaleriaFiltradas(), ${idx})">
+            <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
               <img src="${m.url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2">
                 <p class="text-[10px] text-white font-medium truncate">${m.marca} ${m.modelo}</p>
@@ -1417,7 +1426,7 @@ function fecharModalSuave(modalId) {
             </div>`;
         } else {
           return `
-            <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer bg-black" onclick="iniciarVisualizadorMidas(obterMidiasGaleriaFiltradas(), ${idx})">
+            <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer bg-black" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
               <video src="${m.url}" class="w-full h-full object-cover opacity-75"></video>
               <div class="absolute inset-0 flex items-center justify-center">
                 <i data-lucide="play-circle" class="w-9 h-9 text-white/90 group-hover:scale-110 transition drop-shadow-lg"></i>
@@ -1536,15 +1545,45 @@ function fecharModalSuave(modalId) {
       });
     }
 
+    // Ordem do DOM: o último aberto é o que está por cima
+    const MODAIS_FECHAVEIS = [
+      ['modal-config', 'fecharModalConfig'],
+      ['modal-cadastro', 'fecharModalCadastro'],
+      ['modal-caixa', 'fecharModalCaixa'],
+      ['modal-galeria', 'fecharModalGaleria'],
+      ['modal-sobre', 'fecharModalEditarSobre'],
+      ['modal-detalhes', 'fecharModalDetalhes'],
+      ['modal-ex-colecao', 'fecharModalExColecao']
+    ];
+    function modalEstaAberto(el) {
+      return !!el && !el.classList.contains('hidden') && !el.classList.contains('modal-closed');
+    }
     window.addEventListener('keydown', (e) => {
-      const modalGaleria = document.getElementById('modal-galeria');
-      if (modalGaleria && !modalGaleria.classList.contains('modal-closed')) {
+      if (modalEstaAberto(document.getElementById('modal-galeria'))) {
         if (e.key === 'ArrowRight') navegarFotoGaleria(1);
         else if (e.key === 'ArrowLeft') navegarFotoGaleria(-1);
-        else if (e.key === 'Escape') fecharModalGaleria();
+      }
+      if (e.key !== 'Escape' && e.key !== 'Tab') return;
+      const abertos = MODAIS_FECHAVEIS.filter(([id]) => modalEstaAberto(document.getElementById(id)));
+      if (!abertos.length) return;
+      const [idTopo, fnFechar] = abertos[abertos.length - 1];
+      if (e.key === 'Escape') {
+        window[fnFechar]();
+        return;
+      }
+      // Tab: mantém o foco dentro do modal
+      const topo = document.getElementById(idTopo);
+      const dlg = topo.querySelector('[role="dialog"]') || topo;
+      const foco = Array.from(dlg.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter((x) => x.getClientRects().length > 0);
+      if (!foco.length) { e.preventDefault(); return; }
+      const primeiro = foco[0], ultimo = foco[foco.length - 1];
+      if (e.shiftKey && (document.activeElement === primeiro || document.activeElement === dlg)) {
+        e.preventDefault(); ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault(); primeiro.focus();
       }
     });
-
     function abrirDetalhes(id) {
       const r = bancoDados.relogios.find(item => item.id === id);
       if (!r) return;
@@ -2605,7 +2644,7 @@ async function salvarCaixaLocal(e) {
           ? "bg-sky-500 text-slate-950 font-semibold shadow-sm"
           : "border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#070e1a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
         return `
-          <button type="button" onclick="definirFiltroPill('${p.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap transition text-[11px] ${cls}">
+          <button type="button" data-action="definirFiltroPill" data-args='["${p.id}"]' class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap transition text-[11px] ${cls}">
             <i data-lucide="${p.icon}" class="w-3 h-3 flex-shrink-0"></i>
             <span>${p.label}</span>
           </button>
@@ -2682,7 +2721,7 @@ async function salvarCaixaLocal(e) {
           
           ${idx === 0 
             ? '<span class="absolute top-1 left-1 bg-sky-500 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded shadow z-10 flex items-center gap-0.5">★ Capa</span>' 
-            : `<button type="button" onclick="definirCapaRelogio(${idx})" title="Tornar Capa Principal" class="absolute top-1 left-1 bg-black/70 hover:bg-sky-500 text-white hover:text-slate-950 p-1 rounded transition text-[10px] font-bold z-10 shadow">
+            : `<button type="button" data-action="definirCapaRelogio" data-args='[${idx}]' title="Tornar Capa Principal" class="absolute top-1 left-1 bg-black/70 hover:bg-sky-500 text-white hover:text-slate-950 p-1 rounded transition text-[10px] font-bold z-10 shadow">
                  <i data-lucide="star" class="w-3 h-3"></i>
                </button>`
           }
@@ -2690,17 +2729,17 @@ async function salvarCaixaLocal(e) {
           <div class="absolute bottom-1 inset-x-1 flex items-center justify-between gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition z-10">
             <div class="flex gap-1">
               ${idx > 0 ? `
-                <button type="button" onclick="moverFotoRelogio(${idx}, -1)" title="Mover para esquerda" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
+                <button type="button" data-action="moverFotoRelogio" data-args='[${idx},-1]' title="Mover para esquerda" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
                   <i data-lucide="chevron-left" class="w-3 h-3"></i>
                 </button>
               ` : ''}
               ${idx < fotosRelogioAtual.length - 1 ? `
-                <button type="button" onclick="moverFotoRelogio(${idx}, 1)" title="Mover para direita" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
+                <button type="button" data-action="moverFotoRelogio" data-args='[${idx},1]' title="Mover para direita" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
                   <i data-lucide="chevron-right" class="w-3 h-3"></i>
                 </button>
               ` : ''}
             </div>
-            <button type="button" onclick="excluirFotoGerenciadorRelogio(${idx})" title="Excluir Foto" class="bg-red-600/90 hover:bg-red-500 text-white p-1 rounded shadow ml-auto">
+            <button type="button" data-action="excluirFotoGerenciadorRelogio" data-args='[${idx}]' title="Excluir Foto" class="bg-red-600/90 hover:bg-red-500 text-white p-1 rounded shadow ml-auto">
               <i data-lucide="trash-2" class="w-3 h-3"></i>
             </button>
           </div>
@@ -2757,7 +2796,7 @@ function excluirFotoGerenciadorRelogio(idx) {
 
           ${idx === 0 
             ? '<span class="absolute top-1 left-1 bg-amber-500 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded shadow z-10 flex items-center gap-0.5">★ Capa</span>' 
-            : `<button type="button" onclick="definirCapaCaixa(${idx})" title="Tornar Capa Principal" class="absolute top-1 left-1 bg-black/70 hover:bg-amber-500 text-white hover:text-slate-950 p-1 rounded transition text-[10px] font-bold z-10 shadow">
+            : `<button type="button" data-action="definirCapaCaixa" data-args='[${idx}]' title="Tornar Capa Principal" class="absolute top-1 left-1 bg-black/70 hover:bg-amber-500 text-white hover:text-slate-950 p-1 rounded transition text-[10px] font-bold z-10 shadow">
                  <i data-lucide="star" class="w-3 h-3"></i>
                </button>`
           }
@@ -2765,17 +2804,17 @@ function excluirFotoGerenciadorRelogio(idx) {
           <div class="absolute bottom-1 inset-x-1 flex items-center justify-between gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition z-10">
             <div class="flex gap-1">
               ${idx > 0 ? `
-                <button type="button" onclick="moverFotoCaixa(${idx}, -1)" title="Mover para esquerda" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
+                <button type="button" data-action="moverFotoCaixa" data-args='[${idx},-1]' title="Mover para esquerda" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
                   <i data-lucide="chevron-left" class="w-3 h-3"></i>
                 </button>
               ` : ''}
               ${idx < fotosCaixaAtual.length - 1 ? `
-                <button type="button" onclick="moverFotoCaixa(${idx}, 1)" title="Mover para direita" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
+                <button type="button" data-action="moverFotoCaixa" data-args='[${idx},1]' title="Mover para direita" class="bg-black/80 hover:bg-slate-800 text-white p-1 rounded shadow">
                   <i data-lucide="chevron-right" class="w-3 h-3"></i>
                 </button>
               ` : ''}
             </div>
-            <button type="button" onclick="excluirFotoGerenciadorCaixa(${idx})" title="Excluir Foto" class="bg-red-600/90 hover:bg-red-500 text-white p-1 rounded shadow ml-auto">
+            <button type="button" data-action="excluirFotoGerenciadorCaixa" data-args='[${idx}]' title="Excluir Foto" class="bg-red-600/90 hover:bg-red-500 text-white p-1 rounded shadow ml-auto">
               <i data-lucide="trash-2" class="w-3 h-3"></i>
             </button>
           </div>
@@ -2847,12 +2886,12 @@ function abrirModalEditarSobre() {
   const dadosSobre = bancoDados?.sobre || SOBRE_PADRAO;
   document.getElementById('input-sobre-titulo').value = dadosSobre.titulo || '';
   document.getElementById('input-sobre-conteudo').value = dadosSobre.conteudo || '';
-  document.getElementById('modal-sobre').classList.remove('hidden');
+  abrirModalSuave('modal-sobre');
   if (window.lucide) lucide.createIcons();
 }
 
 function fecharModalEditarSobre() {
-  document.getElementById('modal-sobre').classList.add('hidden');
+  fecharModalSuave('modal-sobre');
 }
 
 async function salvarSobre() {
@@ -2885,7 +2924,7 @@ async function salvarSobre() {
           <div class="col-span-full py-16 text-center text-slate-500">
             <i data-lucide="archive" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
             <p>Nenhuma peça no arquivo histórico.</p>
-            <button onclick="abrirModalExColecao()" class="mt-2 text-sky-400 hover:underline text-xs">Adicionar a primeira peça</button>
+            <button data-action="abrirModalExColecao" class="mt-2 text-sky-400 hover:underline text-xs">Adicionar a primeira peça</button>
           </div>`;
         if (window.lucide) lucide.createIcons();
         return;
@@ -2899,7 +2938,7 @@ async function salvarSobre() {
             <div class="relative h-52 sm:h-56 bg-slate-900 overflow-hidden flex items-center justify-center group">
               <img src="${fotoCapa}" alt="${item.modelo}" 
                    class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" 
-                   onclick="abrirGaleriaExColecao('${item.id}')" 
+                   data-action="abrirGaleriaExColecao" data-args='["${item.id}"]' role="button" tabindex="0" 
                    onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
               <span class="absolute top-2.5 right-2.5 bg-black/80 backdrop-blur border border-slate-700/60 px-2 py-0.5 rounded text-[10px] font-mono text-slate-300">
                 Saída: ${item.anoSaida || 'N/A'}
@@ -2918,7 +2957,7 @@ async function salvarSobre() {
 
               <div class="mt-3 pt-2 border-t border-slate-200/80 dark:border-[#132238] flex items-center justify-end">
                 ${!modoVisitante ? `
-                  <button onclick="editarExColecao('${item.id}')" title="Editar Peça do Arquivo" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex items-center gap-1 text-[11px]">
+                  <button data-action="editarExColecao" data-args='["${item.id}"]' title="Editar Peça do Arquivo" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex items-center gap-1 text-[11px]">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     <span>Editar</span>
                   </button>
@@ -3108,5 +3147,10 @@ async function salvarSobre() {
       renderizarTudo();
       salvarEstadoLocalIndexedDB();
     }
+
+// Usada pelos cards da aba Galeria (substitui o onclick que chamava duas funções)
+function abrirMidiaDaGaleriaFiltrada(idx) {
+  iniciarVisualizadorMidas(obterMidiasGaleriaFiltradas(), idx);
+}
 
 window.onload = carregarDados;
