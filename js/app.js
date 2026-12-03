@@ -934,39 +934,67 @@ function fecharModalSuave(modalId) {
         }
       };
 
-      // 1. Gráfico de Marcas
+           // 1. Gráfico de Marcas (ranking em barras horizontais)
       const contagemMarcas = {};
       relogios.forEach(r => { const m = (r.marca || 'Outros').toUpperCase(); contagemMarcas[m] = (contagemMarcas[m] || 0) + 1; });
       const totalMarcasDistintas = Object.keys(contagemMarcas).length;
-        if (chartMarcasInst) chartMarcasInst.destroy();
-          const ctxMarcas = document.getElementById('chartMarcas').getContext('2d');
-          chartMarcasInst = new Chart(ctxMarcas, {
-          type: 'doughnut',
-          data: {
-            labels: Object.keys(contagemMarcas),
-            datasets: [{
-            data: Object.values(contagemMarcas),
-            backgroundColor: luxPalette,
-            borderColor: borderColor,
-            borderWidth: 2,
-            hoverOffset: 5
+      const elTotalMarcas = document.getElementById('total-marcas');
+      if (elTotalMarcas) elTotalMarcas.innerText = `${totalMarcasDistintas} marcas`;
+      const marcasOrdenadas = Object.entries(contagemMarcas).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'pt-BR'));
+      const marcaMax = marcasOrdenadas.length ? marcasOrdenadas[0][1] : 1;
+      const rotuloValorBarras = {
+        id: 'rotuloValorBarras',
+        afterDatasetsDraw(chart) {
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          chart.getDatasetMeta(0).data.forEach((barra, i) => {
+            ctx.fillText(String(chart.data.datasets[0].data[i]), barra.x + 6, barra.y);
+          });
+          ctx.restore();
+        }
+      };
+      if (chartMarcasInst) chartMarcasInst.destroy();
+      const ctxMarcas = document.getElementById('chartMarcas').getContext('2d');
+      chartMarcasInst = new Chart(ctxMarcas, {
+        type: 'bar',
+        data: {
+          labels: marcasOrdenadas.map(([m]) => m),
+          datasets: [{
+            data: marcasOrdenadas.map(([, n]) => n),
+            backgroundColor: marcasOrdenadas.map(([, n]) => n > 1 ? 'rgba(197, 160, 89, 0.9)' : 'rgba(56, 189, 248, 0.75)'),
+            borderRadius: 4,
+            borderSkipped: false,
+            barThickness: 9
           }]
         },
-        plugins: [centerCutoutPlugin],
+        plugins: [rotuloValorBarras],
         options: {
+          indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '74%',
+          layout: { padding: { right: 18 } },
+          scales: {
+            x: { display: false, beginAtZero: true, max: marcaMax + 0.4 },
+            y: { grid: { display: false }, border: { display: false }, ticks: { color: textColor, font: { size: 9, family: 'Inter' }, autoSkip: false } }
+          },
           plugins: {
-            centerCutoutMetric: { total: totalMarcasDistintas, sublabel: 'Marcas' },
-            legend: {
-              position: 'bottom',
-              labels: { color: textColor, boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', font: { size: 10, family: 'Inter' }, padding: 10 }
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isDark ? 'rgba(11,20,36,0.95)' : 'rgba(255,255,255,0.95)',
+              titleColor: isDark ? '#ffffff' : '#0f172a',
+              bodyColor: isDark ? '#38bdf8' : '#0284c7',
+              borderColor: isDark ? '#1e3860' : '#cbd5e1',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: { label: (c) => ` ${c.parsed.x} ${c.parsed.x === 1 ? 'peça' : 'peças'}` }
             }
           }
         }
       });
-
       // 2. Gráfico de Estilos e Categorias
       const contagemTipos = {};
       relogios.forEach(r => { const t = r.tipo ? r.tipo.trim() : 'Geral'; contagemTipos[t] = (contagemTipos[t] || 0) + 1; });
