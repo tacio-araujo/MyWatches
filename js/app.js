@@ -1,4 +1,4 @@
-    let bancoDados = { relogios: [], caixas: [], ex_colecao: [], sobre: null };
+let bancoDados = { relogios: [], caixas: [], ex_colecao: [], sobre: null };
     let fileSha = "";
     let abaAtiva = 'relogios';
     let modoVisualizacao = localStorage.getItem('mywatches_view_mode') || 'grid-1';
@@ -1584,6 +1584,7 @@ function fecharModalSuave(modalId) {
         e.preventDefault(); primeiro.focus();
       }
     });
+
     function abrirDetalhes(id) {
       const r = bancoDados.relogios.find(item => item.id === id);
       if (!r) return;
@@ -3148,9 +3149,10 @@ async function salvarSobre() {
       salvarEstadoLocalIndexedDB();
     }
 
+window.onload = carregarDados;
+
+
 // Usada pelos cards da aba Galeria (substitui o onclick que chamava duas funções)
 function abrirMidiaDaGaleriaFiltrada(idx) {
   iniciarVisualizadorMidas(obterMidiasGaleriaFiltradas(), idx);
 }
-
-window.onload = carregarDados;
