@@ -562,7 +562,7 @@ function fecharModalSuave(modalId) {
       currentIdx += direcao;
       if (currentIdx < 0) currentIdx = r.fotos.length - 1;
       if (currentIdx >= r.fotos.length) currentIdx = 0;
-      imgEl.src = r.fotos[currentIdx]; 
+      imgEl.src = miniatura(r.fotos[currentIdx], 800); 
       imgEl.dataset.idx = currentIdx;
       if (counterEl) counterEl.innerText = `${currentIdx + 1}/${r.fotos.length}`;
     }
@@ -576,7 +576,7 @@ function fecharModalSuave(modalId) {
       currentIdx += direcao;
       if (currentIdx < 0) currentIdx = c.fotos.length - 1;
       if (currentIdx >= c.fotos.length) currentIdx = 0;
-      imgEl.src = c.fotos[currentIdx]; 
+      imgEl.src = miniatura(c.fotos[currentIdx], 800); 
       imgEl.dataset.idx = currentIdx;
       if (counterEl) counterEl.innerText = `${currentIdx + 1}/${c.fotos.length}`;
     }
@@ -596,13 +596,13 @@ function fecharModalSuave(modalId) {
 
       grid.innerHTML = lista.map((r) => {
         const fotosQtd = r.fotos ? r.fotos.length : 0;
-        const fotoPrincipal = fotosQtd > 0 ? r.fotos[0] : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+        const fotoPrincipal = fotosQtd > 0 ? miniatura(r.fotos[0], 800) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
 
         if (modoVisualizacao === 'grid-1') {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-60 sm:h-64 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 ${renderTriRatingBadge(r)}
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-2.5 left-2.5 bg-rose-500/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 z-10 shadow"><i data-lucide="gift" class="w-3 h-3"></i> Presente</span>` : ''}
                 ${r.tipo ? `<span class="absolute bottom-2.5 left-2.5 bg-black/75 border border-slate-700/60 text-slate-300 text-[10px] px-2 py-0.5 rounded tracking-wide z-10">${r.tipo}</span>` : ''}
@@ -639,7 +639,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-36 sm:h-44 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1.5 right-1.5">${renderTriRatingBadge(r, true)}</div>
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-1.5 left-1.5 bg-rose-500/90 text-white p-1 rounded-full flex items-center justify-center z-10 shadow" title="Presente"><i data-lucide="gift" class="w-3 h-3"></i></span>` : ''}
                 ${fotosQtd > 1 ? `
@@ -668,7 +668,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-lg overflow-hidden flex flex-col justify-between">
               <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos">
-                <img src="${fotoPrincipal}" alt="${r.modelo}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1 right-1">${renderTriRatingBadge(r, true)}</div>
                 ${r.tipo_aquisicao === 'presente' ? `<span class="absolute top-1 left-1 bg-rose-500/90 text-white p-0.5 rounded-full flex items-center justify-center z-10 shadow" title="Presente"><i data-lucide="gift" class="w-2.5 h-2.5"></i></span>` : ''}
               </div>
@@ -693,7 +693,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${fotoPrincipal}" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="min-w-0 cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</span>
@@ -738,13 +738,13 @@ function fecharModalSuave(modalId) {
 
       grid.innerHTML = bancoDados.caixas.map((c) => {
         const fotosQtd = c.fotos ? c.fotos.length : 0;
-        const fotoCapa = fotosQtd > 0 ? c.fotos[0] : 'https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto';
+        const fotoCapa = fotosQtd > 0 ? miniatura(c.fotos[0], 800) : 'https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto';
 
         if (modoVisualizacao === 'grid-1') {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-60 sm:h-64 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" loading="lazy" decoding="async" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-2.5 right-2.5 bg-black/80 backdrop-blur border border-slate-700/60 px-2.5 py-1 rounded-full text-[10px] font-semibold text-amber-300 z-10">${c.capacidade} Posições</span>
                 ${c.status ? `<span class="absolute bottom-2.5 left-2.5 bg-black/75 border border-slate-700/60 text-slate-300 text-[10px] px-2 py-0.5 rounded z-10">${c.status}</span>` : ''}
                 ${fotosQtd > 1 ? `
@@ -781,7 +781,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-36 sm:h-44 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="caixa-card-img-${c.id}" data-idx="0" src="${fotoCapa}" loading="lazy" decoding="async" alt="${c.nome}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur px-2 py-0.5 rounded-full text-[9px] font-bold text-amber-300 z-10">${c.capacidade} slots</span>
                 ${fotosQtd > 1 ? `
                   <button data-action="mudarFotoCardCaixa" data-args='["${c.id}",-1]' data-event class="absolute left-1 top-1/2 -translate-y-1/2 bg-black/60 text-white p-1 rounded-full opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition z-20"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
@@ -809,7 +809,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-lg overflow-hidden flex flex-col justify-between">
               <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Fotos">
-                <img src="${fotoCapa}" alt="${c.nome}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoCapa}" loading="lazy" decoding="async" alt="${c.nome}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <span class="absolute top-1 right-1 bg-black/80 px-1.5 py-0.2 rounded text-[8px] font-bold text-amber-300">${c.capacidade}p</span>
               </div>
               <div class="p-1.5 flex flex-col justify-between">
@@ -833,7 +833,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${fotoCapa}" alt="${c.nome}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoCapa}" loading="lazy" decoding="async" alt="${c.nome}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="min-w-0 cursor-pointer group/title" data-action="abrirDetalhesCaixa" data-args='["${c.id}"]' role="button" tabindex="0" title="Ver Detalhes">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold truncate group-hover/title:text-amber-300 transition">Estojo / Caixa</span>
@@ -1317,7 +1317,7 @@ function fecharModalSuave(modalId) {
               <video src="${m.url}" class="w-full h-full object-cover"></video>
               <div class="absolute inset-0 flex items-center justify-center bg-black/40"><i data-lucide="play" class="w-3.5 h-3.5 text-white"></i></div>
             ` : `
-              <img src="${m.url}" class="w-full h-full object-cover">
+              <img src="${miniatura(m.url, 160)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
             `}
           </div>
         `).join('');
@@ -1418,7 +1418,7 @@ function fecharModalSuave(modalId) {
         if (m.tipo === 'foto') {
           return `
             <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
-              <img src="${m.url}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <img src="${miniatura(m.url, 480)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2">
                 <p class="text-[10px] text-white font-medium truncate">${m.marca} ${m.modelo}</p>
                 <span class="text-[8px] text-sky-400 font-semibold uppercase">Foto</span>
@@ -2286,7 +2286,7 @@ Retorne APENAS o JSON.`;
         valor_rating: parseInt(document.getElementById('rating-valor').value) || 5,
         calibre: document.getElementById('calibre').value.trim(),
         cor_mostrador: document.getElementById('cor_mostrador').value.trim(),
-        diametro: document.getElementById('diametro').value.trim(),
+        diametro: normalizarDiametro(document.getElementById('diametro').value),
         cor_caixa: document.getElementById('cor_caixa').value.trim(),
         cor_bisel: document.getElementById('cor_bisel').value.trim(),
         material_correia: document.getElementById('material_correia').value.trim(),
@@ -2718,7 +2718,7 @@ async function salvarCaixaLocal(e) {
       container.classList.remove('hidden');
       list.innerHTML = fotosRelogioAtual.map((url, idx) => `
         <div class="relative group rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-black aspect-square flex items-center justify-center">
-          <img src="${url}" class="w-full h-full object-cover">
+          <img src="${miniatura(url, 320)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
           
           ${idx === 0 
             ? '<span class="absolute top-1 left-1 bg-sky-500 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded shadow z-10 flex items-center gap-0.5">★ Capa</span>' 
@@ -2793,7 +2793,7 @@ function excluirFotoGerenciadorRelogio(idx) {
       container.classList.remove('hidden');
       list.innerHTML = fotosCaixaAtual.map((url, idx) => `
         <div class="relative group rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700 bg-black aspect-square flex items-center justify-center">
-          <img src="${url}" class="w-full h-full object-cover">
+          <img src="${miniatura(url, 320)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
 
           ${idx === 0 
             ? '<span class="absolute top-1 left-1 bg-amber-500 text-slate-950 font-bold text-[9px] px-1.5 py-0.5 rounded shadow z-10 flex items-center gap-0.5">★ Capa</span>' 
@@ -2932,12 +2932,12 @@ async function salvarSobre() {
       }
 
       grid.innerHTML = lista.map(item => {
-        const fotoCapa = (item.fotos && item.fotos[0]) || item.foto || 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+        const fotoCapa = miniatura((item.fotos && item.fotos[0]) || item.foto, 800) || 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
 
         return `
           <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between border border-slate-200/50 dark:border-[#132238]">
             <div class="relative h-52 sm:h-56 bg-slate-900 overflow-hidden flex items-center justify-center group">
-              <img src="${fotoCapa}" alt="${item.modelo}" 
+              <img src="${fotoCapa}" loading="lazy" decoding="async" alt="${item.modelo}" 
                    class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" 
                    data-action="abrirGaleriaExColecao" data-args='["${item.id}"]' role="button" tabindex="0" 
                    onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
@@ -3155,4 +3155,34 @@ window.onload = carregarDados;
 // Usada pelos cards da aba Galeria (substitui o onclick que chamava duas funções)
 function abrirMidiaDaGaleriaFiltrada(idx) {
   iniciarVisualizadorMidas(obterMidiasGaleriaFiltradas(), idx);
+}
+
+
+// ===== Miniaturas das fotos (cards e grades) =====
+// Fotos do GitHub passam por um redimensionador (wsrv.nl) e saem menores, em WebP.
+// Fotos novas ainda não enviadas (data:) e placeholders ficam como estão.
+function miniatura(url, largura = 800) {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.startsWith('https://raw.githubusercontent.com/')) return url;
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + largura + '&we&output=webp&q=75';
+}
+
+// Se a miniatura falhar, tenta a foto original antes de mostrar o placeholder
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.src.startsWith('https://wsrv.nl/')) return;
+  if (img.dataset.semMiniatura) return;
+  img.dataset.semMiniatura = '1';
+  const original = new URL(img.src).searchParams.get('url');
+  if (original) {
+    e.stopPropagation();
+    img.src = original;
+  }
+}, true);
+
+// Garante o formato "44mm" (aceita "44", "44mm", "44 mm", "44,5")
+function normalizarDiametro(v) {
+  const t = String(v || '').trim();
+  if (/^\d+([.,]\d+)?\s*(mm)?$/i.test(t)) return t.replace(/\s*mm$/i, '').replace(',', '.') + 'mm';
+  return t;
 }
