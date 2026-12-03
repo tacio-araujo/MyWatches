@@ -22,3 +22,25 @@
     .modal-backdrop.modal-closed .modal-dialog { transform: scale(0.96) translateY(8px); opacity: 0; }
     .modal-backdrop:not(.modal-closed) .modal-dialog { transform: scale(1) translateY(0); opacity: 1; }
   
+    /* ===== Acessibilidade e ajustes mobile ===== */
+/* Evita o zoom automático do iPhone ao tocar nos campos */
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+/* Foco visível para teclado */
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+.modal-dialog:focus { outline: none; }
+/* Barra de rolagem oculta nas abas e filtros (classe usada no HTML) */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+/* Respeita quem desativa animações no sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
