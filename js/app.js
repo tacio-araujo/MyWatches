@@ -387,7 +387,7 @@ function fecharModalSuave(modalId) {
         const tempoDecorrido = Date.now() - tempoInicioCarregamento;
         const tempoRestante = Math.max(0, 5000 - tempoDecorrido);
         setTimeout(() => {
-          splash.classList.add('opacity-0');
+          splash.classList.add('opacity-0'); if (typeof animarContadoresAbas === 'function') animarContadoresAbas();
           setTimeout(() => splash.classList.add('hidden'), 700);
         }, tempoRestante);
       }
@@ -547,10 +547,10 @@ function fecharModalSuave(modalId) {
     }
 
     function renderizarTudo() {
-      document.getElementById('badge-count-relogios').innerText = bancoDados.relogios.length;
-      document.getElementById('badge-count-caixas').innerText = bancoDados.caixas.length;
+      animarContagem('badge-count-relogios', bancoDados.relogios.length, null, true, 900, true);
+      animarContagem('badge-count-caixas', bancoDados.caixas.length, null, true, 900, true);
       const badgeEx = document.getElementById('badge-count-ex-colecao');
-      if (badgeEx) badgeEx.innerText = (bancoDados.ex_colecao || []).length;
+      animarContagem('badge-count-ex-colecao', (bancoDados.ex_colecao || []).length, null, true, 900, true);
       renderizarPillsFiltros();
       aplicarFiltrosEOrdem();
       renderCaixas();
@@ -883,34 +883,34 @@ function fecharModalSuave(modalId) {
       const ocupacaoPct = capacidadeTotal > 0 ? Math.round((totalPecas / capacidadeTotal) * 100) : 0;
       const slotsLivres = Math.max(0, capacidadeTotal - totalPecas);
       // Atualiza Cards Superiores
-      document.getElementById('metric-valor-total-acervo').innerText = valorTotalAcervo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      document.getElementById('metric-total-relogios').innerText = `${totalPecas} peça(s) no acervo`;
-      document.getElementById('metric-valor-comprados').innerText = valorComprados.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      document.getElementById('metric-count-comprados').innerText = `${comprados.length} peça(s) comprada(s)`;
-      document.getElementById('metric-valor-presentes').innerText = valorPresentes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      document.getElementById('metric-count-presentes').innerText = `${presentes.length} peça(s) ganha(s)`;
-      document.getElementById('metric-preco-medio-real').innerText = precoMedioReal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      animarContagem('metric-valor-total-acervo', valorTotalAcervo, formatarMoeda);
+      animarContagem('metric-total-relogios', totalPecas, (n) => `${n} peça(s) no acervo`, true);
+      animarContagem('metric-valor-comprados', valorComprados, formatarMoeda);
+      animarContagem('metric-count-comprados', comprados.length, (n) => `${n} peça(s) comprada(s)`, true);
+      animarContagem('metric-valor-presentes', valorPresentes, formatarMoeda);
+      animarContagem('metric-count-presentes', presentes.length, (n) => `${n} peça(s) ganha(s)`, true);
+      animarContagem('metric-preco-medio-real', precoMedioReal, formatarMoeda);
       // Lógica de Ocupação das Caixas com Alerta Dinâmico
       const elOcupacao = document.getElementById('metric-ocupacao');
       const elVagasTexto = document.getElementById('metric-vagas-texto');
       const elSlotsLivres = document.getElementById('metric-slots-livres');
       const elOcupacaoBar = document.getElementById('metric-ocupacao-bar');
-      elOcupacao.innerText = `${ocupacaoPct}%`;
-      elVagasTexto.innerText = `${totalPecas} / ${capacidadeTotal} slots`;
-      if (elOcupacaoBar) elOcupacaoBar.style.width = `${Math.min(ocupacaoPct, 100)}%`;
+      animarContagem('metric-ocupacao', ocupacaoPct, (n) => `${n}%`, true);
+      animarContagem('metric-vagas-texto', totalPecas, (n) => `${n} / ${capacidadeTotal} slots`, true);
+      if (elOcupacaoBar) { elOcupacaoBar.style.width = '0%'; elOcupacaoBar.style.transitionDuration = '1000ms'; void elOcupacaoBar.offsetWidth; elOcupacaoBar.style.width = `${Math.min(ocupacaoPct, 100)}%`; }
       if (ocupacaoPct >= 90) {
         elOcupacao.className = "text-lg sm:text-xl font-bold text-rose-500 animate-pulse";
         if (elOcupacaoBar) elOcupacaoBar.className = "h-full rounded-full transition-all duration-700 bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.6)]";
         if (elSlotsLivres) {
           elSlotsLivres.className = "block text-[10px] text-rose-500 font-semibold mt-1 truncate";
-          elSlotsLivres.innerText = slotsLivres === 0 ? "Caixas lotadas! Nova caixa recomendada." : `${slotsLivres} slot(s) livre(s) — Atenção: quase cheia!`;
+          animarContagem('metric-slots-livres', slotsLivres, (n) => slotsLivres === 0 ? "Caixas lotadas! Nova caixa recomendada." : `${n} slot(s) livre(s) — Atenção: quase cheia!`, true);
         }
       } else {
         elOcupacao.className = "text-lg sm:text-xl font-bold text-sky-600 dark:text-sky-300";
         if (elOcupacaoBar) elOcupacaoBar.className = "h-full rounded-full transition-all duration-700 bg-sky-500";
         if (elSlotsLivres) {
           elSlotsLivres.className = "block text-[10px] text-slate-400 mt-1 truncate";
-          elSlotsLivres.innerText = `${slotsLivres} slot(s) livre(s)`;
+          animarContagem('metric-slots-livres', slotsLivres, (n) => `${n} slot(s) livre(s)`, true);
         }
       }
 
@@ -930,7 +930,7 @@ function fecharModalSuave(modalId) {
           ctx.textBaseline = 'middle';
           ctx.font = 'bold 20px Cinzel, Inter, sans-serif';
           ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-          ctx.fillText(String(config.total), centerX, centerY - 6);
+          ctx.fillText(String(Math.round(config.total * progressoContagemGrafico(chart))), centerX, centerY - 6);
           ctx.font = '600 8.5px Inter, sans-serif';
           ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
           ctx.fillText((config.sublabel || '').toUpperCase(), centerX, centerY + 12);
@@ -943,7 +943,7 @@ function fecharModalSuave(modalId) {
       relogios.forEach(r => { const m = (r.marca || 'Outros').toUpperCase(); contagemMarcas[m] = (contagemMarcas[m] || 0) + 1; });
       const totalMarcasDistintas = Object.keys(contagemMarcas).length;
       const elTotalMarcas = document.getElementById('total-marcas');
-      if (elTotalMarcas) elTotalMarcas.innerText = `${totalMarcasDistintas} marcas`;
+      animarContagem('total-marcas', totalMarcasDistintas, (n) => `${n} marcas`, true);
       const marcasOrdenadas = Object.entries(contagemMarcas).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'pt-BR'));
       const marcaMax = marcasOrdenadas.length ? marcasOrdenadas[0][1] : 1;
       const rotuloValorBarras = {
@@ -956,7 +956,7 @@ function fecharModalSuave(modalId) {
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           chart.getDatasetMeta(0).data.forEach((barra, i) => {
-            ctx.fillText(String(chart.data.datasets[0].data[i]), barra.x + 6, barra.y);
+            ctx.fillText(String(Math.round(chart.data.datasets[0].data[i] * progressoContagemGrafico(chart))), barra.x + 6, barra.y);
           });
           ctx.restore();
         }
@@ -1438,11 +1438,11 @@ function fecharModalSuave(modalId) {
       const badgeTodos = document.getElementById('badge-gal-todos');
       const badgeFotos = document.getElementById('badge-gal-fotos');
       const badgeVideos = document.getElementById('badge-gal-videos');
-        if (badgeTodos) badgeTodos.innerText = `(${totalFotos + totalVideos})`;
-        if (badgeFotos) badgeFotos.innerText = `(${totalFotos})`;
-        if (badgeVideos) badgeVideos.innerText = `(${totalVideos})`;
+        animarContagem('badge-gal-todos', totalFotos + totalVideos, (n) => `(${n})`, true, 800, true);
+        animarContagem('badge-gal-fotos', totalFotos, (n) => `(${n})`, true, 800, true);
+        animarContagem('badge-gal-videos', totalVideos, (n) => `(${n})`, true, 800, true);
       const midias = obterMidiasGaleriaFiltradas();
-      document.getElementById('galeria-contador').innerText = `${midias.length} mídias`;
+      animarContagem('galeria-contador', midias.length, (n) => `${n} mídias`, true, 800, true);
         if (midias.length === 0) {
         grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500 text-xs">Nenhuma mídia encontrada com o filtro selecionado.</div>`;
         return;
@@ -2672,6 +2672,7 @@ async function salvarCaixaLocal(e) {
         { id: 'diver', label: `Diver (${totalDiver})`, icon: 'anchor' }
       ];
 
+      setTimeout(() => pills.forEach(p => { const m = p.label.match(/^(.*) \((\d+)\)$/); if (m) animarContagem('pill-' + p.id, parseInt(m[2], 10), (n) => `${m[1]} (${n})`, true, 800, true); }), 0);
       container.innerHTML = pills.map(p => {
         const ativo = filtroPillAtivo === p.id;
         const cls = ativo
@@ -2680,7 +2681,7 @@ async function salvarCaixaLocal(e) {
         return `
           <button type="button" data-action="definirFiltroPill" data-args='["${p.id}"]' class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap transition text-[11px] ${cls}">
             <i data-lucide="${p.icon}" class="w-3 h-3 flex-shrink-0"></i>
-            <span>${p.label}</span>
+            <span id="pill-${p.id}">${p.label}</span>
           </button>
         `;
       }).join('');
@@ -3218,4 +3219,62 @@ function normalizarDiametro(v) {
   const t = String(v || '').trim();
   if (/^\d+([.,]\d+)?\s*(mm)?$/i.test(t)) return t.replace(/\s*mm$/i, '').replace(',', '.') + 'mm';
   return t;
+}
+
+// ===== Contagem animada (cards, abas, rosquinhas e gráficos) =====
+function formatarMoeda(n) {
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+// id: elemento | valorFinal: número | formatar: monta o texto (ou null) | inteiro: true para contagens
+// duracao: em ms | acumular: true = parte do último valor mostrado, em vez de zero
+function animarContagem(id, valorFinal, formatar, inteiro = false, duracao = 1000, acumular = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const fmt = formatar || String;
+  animarContagem._raf = animarContagem._raf || {};
+  animarContagem._ultimo = animarContagem._ultimo || {};
+  cancelAnimationFrame(animarContagem._raf[id]);
+  el.classList.add('tabular-nums');
+  const alvo = isFinite(valorFinal) ? valorFinal : 0;
+  const origem = acumular ? (animarContagem._ultimo[id] || 0) : 0;
+  animarContagem._ultimo[id] = alvo;
+  const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduzirMovimento || alvo === origem) {
+    el.innerText = fmt(alvo);
+    return;
+  }
+  const inicio = performance.now();
+  const passo = (agora) => {
+    const t = Math.min(1, (agora - inicio) / duracao);
+    const suave = 1 - Math.pow(1 - t, 3); // começa rápido e desacelera no final
+    const atual = origem + (alvo - origem) * suave;
+    el.innerText = fmt(t < 1 ? (inteiro ? Math.round(atual) : atual) : alvo);
+    if (t < 1) animarContagem._raf[id] = requestAnimationFrame(passo);
+  };
+  el.innerText = fmt(origem);
+  animarContagem._raf[id] = requestAnimationFrame(passo);
+}
+
+// Progresso (0 a 1) da contagem dentro dos gráficos, acompanhando a animação do Chart.js
+function progressoContagemGrafico(chart, duracao = 1000) {
+  if (chart._t0 === undefined) chart._t0 = performance.now();
+  const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t = reduzirMovimento ? 1 : Math.min(1, (performance.now() - chart._t0) / duracao);
+  if (t < 1 && !chart._rafContagem) {
+    chart._rafContagem = requestAnimationFrame(() => {
+      chart._rafContagem = null;
+      if (chart.canvas && chart.ctx) chart.draw();
+    });
+  }
+  return 1 - Math.pow(1 - t, 3);
+}
+
+// Recomeça do zero os contadores das abas e dos filtros (chamada quando a tela de abertura some)
+function animarContadoresAbas() {
+  animarContagem._ultimo = {};
+  animarContagem('badge-count-relogios', bancoDados.relogios.length, null, true, 900);
+  animarContagem('badge-count-caixas', bancoDados.caixas.length, null, true, 900);
+  animarContagem('badge-count-ex-colecao', (bancoDados.ex_colecao || []).length, null, true, 900);
+  renderizarPillsFiltros();
 }
