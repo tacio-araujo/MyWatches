@@ -355,7 +355,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068325238-5-PD17625.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792060960507",
@@ -462,7 +463,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073621887-0-caixa1-MY-H3AC.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073627308-3-caixa-MY-H3AC.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792114425209",
@@ -532,7 +534,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790751741-foto_5.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790753097-foto_6.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792080353963",
@@ -580,7 +583,7 @@
       "origem": "",
       "prestigio": 5,
       "afeto": 4,
-      "valor_rating": 3,
+      "valor_rating": 2,
       "calibre": "Quartzo",
       "cor_mostrador": "Preto",
       "diametro": "44mm",
@@ -596,11 +599,9 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794008307220-foto_0.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161602465-foto_1.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg",
-        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1793707470172-0-1000354110.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     }
   ],
   "caixas": [
