@@ -328,18 +328,22 @@ function fecharModalSuave(modalId) {
       } else {
         try {
           const resLocal = await fetch(`relogios.json?t=${Date.now()}`);
-          if (!resLocal.ok) throw new Error("Erro local");
+          if (!resLocal.ok) throw new Error(`relogios.json não abriu (HTTP ${resLocal.status})`);
           const json = await resLocal.json();
           processarDadosRecebidos(json);
         } catch (e) {
+          console.error('Falha ao ler relogios.json local:', e);
           try {
             const res = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/relogios.json`);
+            if (!res.ok) throw new Error(`API do GitHub respondeu HTTP ${res.status}`);
             const data = await res.json();
             fileSha = data.sha;
             const decoded = decodeURIComponent(escape(atob(data.content)));
             processarDadosRecebidos(JSON.parse(decoded));
-          } catch (err) { 
-            bancoDados = { relogios: [], caixas: [], ex_colecao: [], sobre: null }; 
+          } catch (err) {
+            console.error('Falha ao ler relogios.json pela API:', err);
+            bancoDados = { relogios: [], caixas: [], ex_colecao: [], sobre: null };
+            alert(`Não foi possível carregar os dados.\n\nArquivo do site: ${e.message}\nGitHub: ${err.message}`);
           }
         }
 
@@ -355,16 +359,16 @@ function fecharModalSuave(modalId) {
         // 1. Oculta botões de gestão no topo
         document.getElementById('btn-sync-all')?.classList.add('hidden');
         document.getElementById('btn-compartilhar-acervo')?.classList.add('hidden');
-        document.querySelector('[onclick*="abrirModalConfig"]')?.classList.add('hidden');
-        document.querySelector('[onclick*="acaoBotaoAdicionar"]')?.classList.add('hidden');
+        document.querySelector('[data-action="abrirModalConfig"]')?.classList.add('hidden');
+        document.querySelector('[data-action="acaoBotaoAdicionar"]')?.classList.add('hidden');
 
         // 2. Injeta CSS para sumir botões de editar nos cards e valores no Dashboard
   const styleVisitante = document.createElement('style');
   styleVisitante.innerHTML = `
-    button[onclick*="editarRelogio"],
-    button[onclick*="editarCaixa"],
-    button[onclick*="abrirModalCaixa"],
-    button[onclick*="abrirModalCadastro"],
+    button[data-action="editarRelogio"],
+    button[data-action="editarCaixa"],
+    button[data-action="abrirModalCaixa"],
+    button[data-action="abrirModalCadastro"],
     #metric-valor-total-acervo,
     #metric-valor-comprados,
     #metric-valor-presentes,
