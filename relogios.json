@@ -345,7 +345,7 @@
       "tipo": "GMT",
       "tipo_aquisicao": "compra",
       "selos": [
-        "inspirado"
+        "homage"
       ],
       "data_compra": "2026-08-28",
       "valor": 857,
@@ -362,7 +362,7 @@
       "tipo_correia": "Flexível",
       "cor_correia": "Laranja",
       "tipo_fecho": "Fivela",
-      "descricao": "Bisel de escala 24 horas unidirecional\nMovimiento automático japonés TMI NH34A, ampla reserva de marcha\nCoroa rosqueável na posição de 3 horas\nIndices e ponteiro com alto nível de lumen\nCaixa de aço inoxidavel e polido\nTratamento anti-arranhões\nCristal de zafira sintético e anti-reflexo\nTampa traseira transparente\nResistencia a agua de 100 metros\nInspirado no Rolex Explore II",
+      "descricao": "Bisel de escala 24 horas unidirecional\nMovimiento automático japonés TMI NH34A, ampla reserva de marcha\nCoroa rosqueável na posição de 3 horas\nIndices e ponteiro com alto nível de lumen\nCaixa de aço inoxidavel e polido\nTratamento anti-arranhões\nCristal de zafira sintético e anti-reflexo\nTampa traseira transparente\nResistencia a agua de 100 metros\nHomage do Rolex Explore II",
       "historia": "- Primeiro Relogio GMT/Sport\n- Cor diferenciada",
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068317185-0-PD17627.webp",
@@ -412,7 +412,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062938084-1-2415DY1A2.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062940966-3-2415DY1A4.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792379518259",
