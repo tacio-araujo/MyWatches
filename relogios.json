@@ -374,7 +374,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068325238-5-PD17625.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792060960507",
@@ -446,7 +447,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379525027-1-1000394796.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379526247-2-1000394798.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792073641907",
@@ -534,6 +536,9 @@
       "modelo": "Mission To Earthphase Moonshine Gold",
       "tipo": "Complicação Astronômica",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "limitada"
+      ],
       "data_compra": "2026-09-15",
       "valor": 3700,
       "origem": "Chronos24",
@@ -563,9 +568,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790751741-foto_5.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790753097-foto_6.jpg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792080353963",
