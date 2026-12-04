@@ -413,7 +413,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062938084-1-2415DY1A2.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062940966-3-2415DY1A4.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792379518259",
@@ -718,7 +719,7 @@
   ],
   "sobre": {
     "titulo": "Tempo, Memórias & Legado",
-    "conteudo": "Esta coleção não é sobre contagem de horas, peças guardadas em caixas ou valor patrimonial.\n\nÉ sobre o registro dos caminhos percorridos, das vitórias comemoradas, dos presentes recebidos e dos marcos da vida. Cada relógio guarda o eco de um dia e/ou um momento especial vivido uma única vez.\n\nEssas palavras foram escritas para encontrar nelas, não apenas mostradores, engrenagens, patrimônio ou algo assim, mas um pedaço vivo da minha história e de quem fez parte ao longo do tempo.\n\nFoi uma tentativa de  construir um arquivo de memórias, alguns detalhes que faça lembrar de momentos singulares que o tempo apaga da nossa memória.\n\nO verdadeiro patrimônio que você está (ou foi) sendo construindo não são os relógios. São as riquezas das histórias que cada um item tem guardadas junto a eles.",
-    "atualizado_em": "10/11/2026"
+    "conteudo": "Esta coleção não é sobre ver as horas, ter muitas peças guardadas em caixas ou valor patrimonial...\n\nÉ sobre o registro dos caminhos percorridos, das vitórias comemoradas, dos presentes recebidos e dos marcos da vida. Cada relógio guarda o eco de um dia e/ou um momento especial vivido uma única vez.\n\nEssas palavras foram escritas para encontrar nelas, não apenas mostradores, engrenagens, patrimônio ou algo assim, mas um pedaço vivo da minha história e de quem fez parte dela ao longo do tempo.\n\nA intenção foi construir um arquivo de memórias, guardar alguns detalhes que faça lembrar de momentos singulares que o tempo apaga da nossa memória.\n\nO verdadeiro patrimônio que foi ou ainda está sendo construindo não são os relógios e sim, são as riquezas das histórias de que cada item tem guardadas junto a eles.",
+    "atualizado_em": "04/12/2026"
   }
 }
