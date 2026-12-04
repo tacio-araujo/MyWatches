@@ -444,7 +444,7 @@
   </div>
   <!-- Modal Cadastro/Edição de Relógio -->
   <div id="modal-cadastro" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop modal-closed">
-    <div class="modal-dialog bg-white dark:bg-[#0b1424] border border-slate-200 dark:border-[#1d3356] rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 relative shadow-2xl" role="dialog" aria-modal="true" aria-label="Cadastro de relógio">
+    <div class="modal-dialog bg-white dark:bg-[#0b1424] border border-slate-200 dark:border-[#1d3356] rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 relative shadow-2xl" role="dialog" aria-modal="true" aria-label="Cadastro de relógio">
       <button data-action="fecharModalCadastro" aria-label="Fechar" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       <h3 id="modal-form-title" class="text-sm sm:text-base font-serif-lux font-bold text-sky-600 dark:text-sky-300 mb-4 border-b border-slate-200 dark:border-[#172944] pb-2 tracking-wider">Cadastrar Relógio</h3>
       <form id="form-relogio" data-submit="salvarRelogioLocal" class="space-y-3.5 text-xs">
@@ -454,8 +454,8 @@
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Busca Inteligente com IA
               </label>
               <div class="flex gap-2">
-                <input type="text" id="busca-ia-referencia" placeholder="Ex: BVLGARI Aluminium, Rolex Submariner 116610LN, ou cole um link..." class="flex-1 bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded-lg p-2 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-xs">
-                <button type="button" data-action="buscarComIA" id="btn-buscar-ia" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+                <input type="text" id="busca-ia-referencia" placeholder="Ex: BVLGARI Aluminium, Rolex Submariner 116610LN, ou cole um link..." class="min-w-0 flex-1 bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded-lg p-2 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-xs">
+                <button type="button" data-action="buscarComIA" id="btn-buscar-ia" class="shrink-0 bg-sky-500 hover:bg-sky-600 text-white px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
                   <i data-lucide="search" class="w-3.5 h-3.5"></i>
                   <span>Buscar</span>
                 </button>
@@ -505,29 +505,34 @@
         <div class="bg-slate-50 dark:bg-[#070e1a] p-3 rounded-lg border border-slate-200 dark:border-[#162740]">
           <label class="text-sky-600 dark:text-sky-300 font-semibold block mb-2 text-[11px] uppercase tracking-wide">Classificação & Mecanismo</label>
           <div class="mb-3" role="group" aria-label="Selos da peça">
-            <span class="text-slate-600 dark:text-slate-400 block mb-1.5 font-medium">Selos <span class="font-normal text-slate-400">(marque quantos quiser; "Presente" vem do Tipo de Aquisição)</span></span>
+            <span class="text-slate-600 dark:text-slate-400 block font-medium">Selos</span>
+            <span class="text-slate-500 block mb-2 text-[11px]">Marque quantos quiser. O selo "Presente" vem do Tipo de Aquisição.</span>
             <div class="flex flex-wrap gap-2">
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#060c16] text-slate-600 dark:text-slate-300 cursor-pointer select-none transition has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-400 has-[:checked]:bg-amber-400 has-[:checked]:border-amber-400 has-[:checked]:text-slate-950"><input type="checkbox" id="selo-limitada" class="sr-only"><i data-lucide="gem" class="w-3.5 h-3.5"></i> Edição Limitada</label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#060c16] text-slate-600 dark:text-slate-300 cursor-pointer select-none transition has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-400 has-[:checked]:bg-violet-500 has-[:checked]:border-violet-500 has-[:checked]:text-white"><input type="checkbox" id="selo-replica" class="sr-only"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Réplica</label>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#060c16] text-slate-600 dark:text-slate-300 cursor-pointer select-none transition has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sky-400 has-[:checked]:bg-teal-400 has-[:checked]:border-teal-400 has-[:checked]:text-slate-950"><input type="checkbox" id="selo-inspirado" class="sr-only"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Inspirado</label>
+              <label class="selo-opcao"><input type="checkbox" id="selo-limitada" class="sr-only"><span class="selo-pill selo-limitada"><i data-lucide="gem" class="w-3.5 h-3.5"></i> Edição Limitada</span></label>
+              <label class="selo-opcao"><input type="checkbox" id="selo-replica" class="sr-only"><span class="selo-pill selo-replica"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Réplica</span></label>
+              <label class="selo-opcao"><input type="checkbox" id="selo-inspirado" class="sr-only"><span class="selo-pill selo-inspirado"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Inspirado</span></label>
+              <label class="selo-opcao"><input type="checkbox" id="selo-homage" class="sr-only"><span class="selo-pill selo-homage"><i data-lucide="award" class="w-3.5 h-3.5"></i> Homage</span></label>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div class="sm:col-span-3">
               <label class="text-slate-600 dark:text-slate-400 block mb-1 font-medium">★ Prestígio</label>
-              <select id="rating-prestigio" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
+              <div class="rating-grupo" role="radiogroup" aria-label="Prestígio" data-rating-de="rating-prestigio" data-glifo="★" data-tipo="estrela"></div>
+              <select id="rating-prestigio" hidden aria-hidden="true" tabindex="-1" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
                 <option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
               </select>
             </div>
             <div class="sm:col-span-3">
               <label class="text-slate-600 dark:text-slate-400 block mb-1 font-medium">♥ Afeto</label>
-              <select id="rating-afeto" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
+              <div class="rating-grupo" role="radiogroup" aria-label="Afeto" data-rating-de="rating-afeto" data-glifo="♥" data-tipo="coracao"></div>
+              <select id="rating-afeto" hidden aria-hidden="true" tabindex="-1" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
                 <option value="5">♥♥♥♥♥</option><option value="4">♥♥♥♥</option><option value="3">♥♥♥</option><option value="2">♥♥</option><option value="1">♥</option>
               </select>
             </div>
             <div class="sm:col-span-3">
               <label class="text-slate-600 dark:text-slate-400 block mb-1 font-medium">$ Valor</label>
-              <select id="rating-valor" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
+              <div class="rating-grupo" role="radiogroup" aria-label="Valor" data-rating-de="rating-valor" data-glifo="$" data-tipo="cifrao"></div>
+              <select id="rating-valor" hidden aria-hidden="true" tabindex="-1" class="w-full bg-white dark:bg-[#060c16] border border-slate-200 dark:border-[#1b2f4d] rounded p-2 text-slate-800 dark:text-white focus:border-sky-500 outline-none">
                 <option value="5">$$$$$</option><option value="4">$$$$</option><option value="3">$$$</option><option value="2">$$</option><option value="1">$</option>
               </select>
             </div>
