@@ -92,7 +92,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067142157-1-Bulgari1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067140663-0-Bulgari.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792116018462",
@@ -128,7 +129,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116007546-1-1000342330.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116005369-0-1000344786.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792119305427",
@@ -164,7 +166,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119361902-1-1000393534.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119368623-5-1000393170.jpg"
       ],
-      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4"
+      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4",
+      "ordem": 999
     },
     {
       "id": "rlg-1792113087155",
@@ -360,7 +363,7 @@
       "cor_correia": "Laranja",
       "tipo_fecho": "Fivela",
       "descricao": "Bisel de escala 24 horas unidirecional\nMovimiento automático japonés TMI NH34A, ampla reserva de marcha\nCoroa rosqueável na posição de 3 horas\nIndices e ponteiro com alto nível de lumen\nCaixa de aço inoxidavel e polido\nTratamento anti-arranhões\nCristal de zafira sintético e anti-reflexo\nTampa traseira transparente\nResistencia a agua de 100 metros\nHomage do Rolex Explore II",
-      "historia": "- Primeiro Relogio GMT/Sport\n- Cor diferenciada",
+      "historia": "- Primeiro Relogio GMT/Sport\n- Cor diferenciada\n- Importado para conhecer a marca e me surpreendi\n- Um dos relogios mais bonitos e chamativos, com muita qualidade de construção",
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068317185-0-PD17627.webp",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068318760-1-PD1762.jpeg",
@@ -371,8 +374,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068325238-5-PD17625.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     },
     {
       "id": "rlg-1792060960507",
@@ -438,14 +440,13 @@
       "cor_correia": "Prateado",
       "tipo_fecho": "Dobrável",
       "descricao": "Oceanus OCW-600WCJ-7AJR\n\n• Módulo Casio 4329 (Tough Solar Wave Ceptor)\n• Edição Limitada: Foram produzidas apenas 2.006 unidades no mundo todo.\n• Material da Caixa e Pulseira: Titânio completo (leve e resistente à oxidação).\n• Movimento / Energia: Quartzo analógico com energia solar (Tough Solar).\n• Sincronização: Rádio-controlado (Atomic Timekeeping para ajuste de hora via ondas de rádio em regiões suportadas).\n• Vidro: Cristal de safira resistente a arranhões.\n• Resistência à Água: 100 a 200 metros (dependendo da especificação exata do modelo de mergulho/cronógrafo da linha OCW-600).\n• Funções: Cronômetro (cronógrafo), hora mundial (World Time), alarme e indicador de carga da bateria",
-      "historia": "- Segundo Edicao Limitada FIFA 2006\n- O preço não tão acessível, mas vale a pena ter para Açompanhar o de 2002\n- Direto do Japão, na importação houve taxação",
+      "historia": "- Segundo Edicao Limitada FIFA 2006\n- O preço não tão acessível, mas vale a pena ter para acompanhar o de 2002\n- Direto do Japão, na importação houve taxação\n- Nesse momento os raros, edições liminltadas e significativos começam a dar um gosto diferenciado para a coleção",
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379523574-0-1000394795.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379525027-1-1000394796.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379526247-2-1000394798.jpg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     },
     {
       "id": "rlg-1792073641907",
