@@ -67,6 +67,9 @@
       "modelo": "Aluminium",
       "tipo": "Cronógrafo",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "replica"
+      ],
       "data_compra": "2026-05-22",
       "valor": 346.66,
       "origem": "LN Grifes",
@@ -89,9 +92,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067142157-1-Bulgari1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067140663-0-Bulgari.jpeg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792116018462",
@@ -99,6 +100,9 @@
       "modelo": "SpeedMaster Snoopy",
       "tipo": "Cronógrafo",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "replica"
+      ],
       "data_compra": "2026-05-31",
       "valor": 597,
       "origem": "Compra",
@@ -124,9 +128,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116007546-1-1000342330.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116005369-0-1000344786.jpg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792119305427",
@@ -162,7 +164,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119361902-1-1000393534.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119368623-5-1000393170.jpg"
       ],
-      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4"
+      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4",
+      "ordem": 999
     },
     {
       "id": "rlg-1792113087155",
@@ -413,6 +416,9 @@
       "modelo": "FIFA 2006 Limited Edition",
       "tipo": "Cronógrafo",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "limitada"
+      ],
       "data_compra": "2026-09-04",
       "valor": 1200,
       "origem": "Chronos24",
@@ -435,9 +441,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379525027-1-1000394796.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379526247-2-1000394798.jpg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792073641907",
@@ -445,6 +449,9 @@
       "modelo": "MY-H3AC (Bruce Wayne)",
       "tipo": "Diver",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "inspirado"
+      ],
       "data_compra": "2026-09-09",
       "valor": 1099,
       "origem": "Amazon",
@@ -477,9 +484,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073621887-0-caixa1-MY-H3AC.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073627308-3-caixa-MY-H3AC.jpeg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792114425209",
@@ -514,7 +519,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114423163-4-1000386337.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114416743-1-1000386329.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792290668615",
@@ -561,6 +567,9 @@
       "modelo": "Acqua Diver (Pepsi)",
       "tipo": "Diver",
       "tipo_aquisicao": "presente",
+      "selos": [
+        "inspirado"
+      ],
       "data_compra": "2026-09-30",
       "valor": 579,
       "origem": "Mãe/Penha",
@@ -587,9 +596,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080350903-6-Techonos2415EL1A6.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080352409-7-Techonos2415EL1A7.jpeg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1793707429868",
@@ -597,6 +604,9 @@
       "modelo": "Duro MDV-106B-1A1VCF (Batman)",
       "tipo": "Diver",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "inspirado"
+      ],
       "data_compra": "2026-11-03",
       "valor": 500,
       "origem": "",
@@ -620,9 +630,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     }
   ],
   "caixas": [
