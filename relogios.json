@@ -92,7 +92,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067142157-1-Bulgari1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067140663-0-Bulgari.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792116018462",
@@ -128,7 +129,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116007546-1-1000342330.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116005369-0-1000344786.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792119305427",
@@ -342,6 +344,9 @@
       "modelo": "PD1762",
       "tipo": "GMT",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "inspirado"
+      ],
       "data_compra": "2026-08-28",
       "valor": 857,
       "origem": "Mercado Livre",
@@ -357,7 +362,7 @@
       "tipo_correia": "Flexível",
       "cor_correia": "Laranja",
       "tipo_fecho": "Fivela",
-      "descricao": "Bisel de escala 24 horas unidirecional\nMovimiento automático japonés TMI NH34A, ampla reserva de marcha\nCoroa rosqueável na posição de 3 horas\nIndices e ponteiro com alto nível de lumen\nCaixa de aço inoxidavel e polido\nTratamento anti-arranhões\nCristal de zafira sintético e anti-reflexo\nTampa traseira transparente\nResistencia a agua de 100 metros",
+      "descricao": "Bisel de escala 24 horas unidirecional\nMovimiento automático japonés TMI NH34A, ampla reserva de marcha\nCoroa rosqueável na posição de 3 horas\nIndices e ponteiro com alto nível de lumen\nCaixa de aço inoxidavel e polido\nTratamento anti-arranhões\nCristal de zafira sintético e anti-reflexo\nTampa traseira transparente\nResistencia a agua de 100 metros\nInspirado no Rolex Explore II",
       "historia": "- Primeiro Relogio GMT/Sport\n- Cor diferenciada",
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068317185-0-PD17627.webp",
@@ -369,9 +374,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068325238-5-PD17625.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792060960507",
@@ -379,6 +382,9 @@
       "modelo": "2415DY/1A",
       "tipo": "Diver",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "inspirado"
+      ],
       "data_compra": "2026-08-31",
       "valor": 395,
       "origem": "Mercado Livre",
@@ -406,9 +412,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062938084-1-2415DY1A2.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062940966-3-2415DY1A4.jpeg"
       ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
+      "video": null
     },
     {
       "id": "rlg-1792379518259",
@@ -441,7 +445,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379525027-1-1000394796.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379526247-2-1000394798.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792073641907",
@@ -484,7 +489,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073621887-0-caixa1-MY-H3AC.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073627308-3-caixa-MY-H3AC.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792114425209",
@@ -596,7 +602,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080350903-6-Techonos2415EL1A6.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080352409-7-Techonos2415EL1A7.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1793707429868",
@@ -630,7 +637,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     }
   ],
   "caixas": [
