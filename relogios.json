@@ -374,7 +374,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068325238-5-PD17625.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792060960507",
@@ -692,7 +693,7 @@
       "movimento": "AnaDigi",
       "anoSaida": "2023",
       "motivo": "Mal Funcionamento",
-      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/ex-1794227178215-ex_1794227169822.jpg",
+      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/ex-1796357726913-ex_1796357721463.jpg",
       "notas": "Adquirido por meados de 2013, Troca de bateria e borrachas por meados de 2018"
     },
     {
