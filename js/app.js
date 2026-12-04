@@ -84,6 +84,7 @@ function abrirModalSuave(modalId) {
   const dlg = el.querySelector('[role="dialog"]') || el;
   if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
   setTimeout(() => dlg.focus({ preventScroll: true }), 30);
+  if (modalId === 'modal-cadastro' && typeof sincronizarRatings === 'function') sincronizarRatings();
 }
 
 function fecharModalSuave(modalId) {
@@ -2241,7 +2242,7 @@ Retorne APENAS o JSON.`;
       document.getElementById('modelo').value = r.modelo || '';
       document.getElementById('tipo').value = r.tipo || '';
       document.getElementById('tipo-aquisicao').value = r.tipo_aquisicao || 'compra';
-      ['limitada', 'replica', 'inspirado'].forEach(s => { const c = document.getElementById('selo-' + s); if (c) c.checked = (r.selos || []).includes(s); });
+      ['limitada', 'replica', 'inspirado', 'homage'].forEach(s => { const c = document.getElementById('selo-' + s); if (c) c.checked = (r.selos || []).includes(s); });
       document.getElementById('data_compra').value = r.data_compra || '';
       document.getElementById('valor').value = r.valor || '';
       document.getElementById('origem').value = r.origem || '';
@@ -2322,7 +2323,7 @@ Retorne APENAS o JSON.`;
         modelo: document.getElementById('modelo').value.trim(),
         tipo: document.getElementById('tipo').value.trim(),
         tipo_aquisicao: document.getElementById('tipo-aquisicao').value,
-        selos: ['limitada', 'replica', 'inspirado'].filter(s => { const c = document.getElementById('selo-' + s); return c && c.checked; }),
+        selos: ['limitada', 'replica', 'inspirado', 'homage'].filter(s => { const c = document.getElementById('selo-' + s); return c && c.checked; }),
         data_compra: document.getElementById('data_compra').value,
         valor: parseFloat(document.getElementById('valor').value) || 0,
         origem: document.getElementById('origem').value.trim(),
@@ -2682,6 +2683,7 @@ async function salvarCaixaLocal(e) {
         { id: 'limitada', label: `Limitadas (${contarSelo('limitada')})`, icon: 'gem' },
         { id: 'replica', label: `Réplicas (${contarSelo('replica')})`, icon: 'copy' },
         { id: 'inspirado', label: `Inspirados (${contarSelo('inspirado')})`, icon: 'lightbulb' },
+        { id: 'homage', label: `Homage (${contarSelo('homage')})`, icon: 'award' },
         { id: 'automatico', label: `Automáticos (${totalAut})`, icon: 'cog' },
         { id: 'quartzo', label: `Quartzo (${totalQtz})`, icon: 'zap' },
         { id: 'cronografo', label: `Cronógrafos (${totalCrono})`, icon: 'timer' },
@@ -2717,7 +2719,7 @@ async function salvarCaixaLocal(e) {
         if (!atendeBusca) return false;
         if (filtroPillAtivo === 'todos') return true;
         if (filtroPillAtivo === 'presente') return r.tipo_aquisicao === 'presente';
-        if (['limitada', 'replica', 'inspirado'].includes(filtroPillAtivo)) return (r.selos || []).includes(filtroPillAtivo);
+        if (['limitada', 'replica', 'inspirado', 'homage'].includes(filtroPillAtivo)) return (r.selos || []).includes(filtroPillAtivo);
         const cal = (r.calibre || '').toLowerCase();
         if (filtroPillAtivo === 'automatico') return cal.includes('autom') || cal.includes('nh3') || cal.includes('miyota');
         if (filtroPillAtivo === 'quartzo') return cal.includes('quart') || cal.includes('bateria');
@@ -3304,7 +3306,8 @@ function definicaoSelos() {
     { id: 'presente', label: 'Presente', titulo: 'Presente', icone: 'gift', cor: 'bg-rose-500/90 text-white' },
     { id: 'limitada', label: 'Limitada', titulo: 'Edição Limitada', icone: 'gem', cor: 'bg-amber-400/95 text-slate-950' },
     { id: 'replica', label: 'Réplica', titulo: 'Réplica', icone: 'copy', cor: 'bg-violet-500/90 text-white' },
-    { id: 'inspirado', label: 'Inspirado', titulo: 'Inspirado', icone: 'lightbulb', cor: 'bg-teal-400/95 text-slate-950' }
+    { id: 'inspirado', label: 'Inspirado', titulo: 'Inspirado', icone: 'lightbulb', cor: 'bg-teal-400/95 text-slate-950' },
+    { id: 'homage', label: 'Homage', titulo: 'Homage', icone: 'award', cor: 'bg-sky-400/95 text-slate-950' }
   ];
 }
 
@@ -3409,4 +3412,37 @@ async function finalizarSplash() {
   } catch (e) {
     console.warn('Etapas finais da abertura:', e);
   }
+}
+// ===== Classificação por ícones (prestígio, afeto e valor) =====
+// Os <select> continuam existindo (escondidos) e guardam o valor; os ícones só os controlam.
+function renderizarRating(idSelect) {
+  const select = document.getElementById(idSelect);
+  const grupo = document.querySelector('.rating-grupo[data-rating-de="' + idSelect + '"]');
+  if (!select || !grupo) return;
+  const valor = Math.max(1, Math.min(5, parseInt(select.value) || 5));
+  if (!grupo.dataset.pronto) {
+    const glifo = grupo.dataset.glifo || '★';
+    const tipo = grupo.dataset.tipo || 'estrela';
+    grupo.innerHTML = [1, 2, 3, 4, 5].map(n =>
+      `<button type="button" role="radio" class="rating-btn ${tipo}" data-action="definirRating" data-args='["${idSelect}",${n}]' aria-label="${n} de 5">${glifo}</button>`
+    ).join('') + '<span class="rating-valor"></span>';
+    grupo.dataset.pronto = '1';
+  }
+  grupo.querySelectorAll('.rating-btn').forEach((b, i) => {
+    b.classList.toggle('ativo', i < valor);
+    b.setAttribute('aria-checked', i + 1 === valor ? 'true' : 'false');
+  });
+  const rotulo = grupo.querySelector('.rating-valor');
+  if (rotulo) rotulo.innerText = valor + '/5';
+}
+
+function definirRating(idSelect, valor) {
+  const select = document.getElementById(idSelect);
+  if (!select) return;
+  select.value = String(valor);
+  renderizarRating(idSelect);
+}
+
+function sincronizarRatings() {
+  ['rating-prestigio', 'rating-afeto', 'rating-valor'].forEach(renderizarRating);
 }
