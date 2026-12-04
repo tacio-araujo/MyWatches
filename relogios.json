@@ -27,7 +27,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794185313273-foto_0.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1793921945837",
@@ -57,7 +58,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794185471849-foto_1.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792067145760",
@@ -88,7 +90,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067140663-0-Bulgari.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792116018462",
@@ -122,7 +125,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792116005369-0-1000344786.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792119305427",
@@ -130,6 +134,9 @@
       "modelo": "Visionárie Black Limited Edition",
       "tipo": "Skeleton",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "limitada"
+      ],
       "data_compra": "2026-06-10",
       "valor": 749,
       "origem": "Site",
@@ -155,8 +162,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119361902-1-1000393534.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119368623-5-1000393170.jpg"
       ],
-      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4",
-      "ordem": 999
+      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4"
     },
     {
       "id": "rlg-1792113087155",
@@ -189,7 +195,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792113071538-1-1000393421.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792113688646",
@@ -220,7 +227,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114792852-2-1000393464.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792074805018",
@@ -254,7 +262,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792075508893-0-Poedagar815B.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792078130718",
@@ -287,7 +296,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792078123926-1-ciloa1.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792115285419",
@@ -320,7 +330,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792115574962-4-1000393500.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792068328361",
@@ -356,7 +367,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792068326674-6-PD17626.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792060960507",
@@ -392,7 +404,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792062940966-3-2415DY1A4.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792379518259",
@@ -423,7 +436,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792379526247-2-1000394798.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792073641907",
@@ -464,7 +478,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792073627308-3-caixa-MY-H3AC.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792114425209",
@@ -472,6 +487,9 @@
       "modelo": "FIFA 2002 Limited Edition",
       "tipo": "Sport",
       "tipo_aquisicao": "compra",
+      "selos": [
+        "limitada"
+      ],
       "data_compra": "2026-09-10",
       "valor": 599,
       "origem": "EBay",
@@ -496,8 +514,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114423163-4-1000386337.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114416743-1-1000386329.jpg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     },
     {
       "id": "rlg-1792290668615",
@@ -535,7 +552,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790753097-foto_6.jpg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1792080353963",
@@ -570,7 +588,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080352409-7-Techonos2415EL1A7.jpeg"
       ],
       "video": null,
-      "ordem": 999
+      "ordem": 999,
+      "selos": []
     },
     {
       "id": "rlg-1793707429868",
@@ -601,7 +620,9 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999,
+      "selos": []
     }
   ],
   "caixas": [
