@@ -2680,14 +2680,14 @@ async function salvarCaixaLocal(e) {
       const pills = [
         { id: 'todos', label: `Todos (${totalTodos})`, icon: 'layers' },
         { id: 'presente', label: `Presentes (${totalPres})`, icon: 'gift' },
-        { id: 'limitada', label: `Limitadas (${contarSelo('limitada')})`, icon: 'gem' },
-        { id: 'replica', label: `Réplicas (${contarSelo('replica')})`, icon: 'copy' },
-        { id: 'inspirado', label: `Inspirados (${contarSelo('inspirado')})`, icon: 'lightbulb' },
-        { id: 'homage', label: `Homage (${contarSelo('homage')})`, icon: 'award' },
         { id: 'automatico', label: `Automáticos (${totalAut})`, icon: 'cog' },
         { id: 'quartzo', label: `Quartzo (${totalQtz})`, icon: 'zap' },
         { id: 'cronografo', label: `Cronógrafos (${totalCrono})`, icon: 'timer' },
-        { id: 'diver', label: `Diver (${totalDiver})`, icon: 'anchor' }
+        { id: 'diver', label: `Diver (${totalDiver})`, icon: 'anchor' },
+        { id: 'limitada', label: `Limitadas (${contarSelo('limitada')})`, icon: 'gem' },
+        { id: 'replica', label: `Réplicas (${contarSelo('replica')})`, icon: 'copy' },
+        { id: 'inspirado', label: `Inspirados (${contarSelo('inspirado')})`, icon: 'lightbulb' },
+        { id: 'homage', label: `Homage (${contarSelo('homage')})`, icon: 'award' }
       ];
 
       setTimeout(() => pills.forEach(p => { const m = p.label.match(/^(.*) \((\d+)\)$/); if (m) animarContagem('pill-' + p.id, parseInt(m[2], 10), (n) => `${m[1]} (${n})`, true, 800, true); }), 0);
