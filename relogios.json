@@ -568,7 +568,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790751741-foto_5.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794790753097-foto_6.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792080353963",
@@ -642,6 +643,35 @@
       ],
       "video": null,
       "ordem": 999
+    },
+    {
+      "id": "rlg-1796962414874",
+      "marca": "Bulova",
+      "modelo": "98A302",
+      "tipo": "Automático",
+      "tipo_aquisicao": "presente",
+      "selos": [],
+      "data_compra": "2026-12-10",
+      "valor": 8000,
+      "origem": "Day",
+      "prestigio": 5,
+      "afeto": 5,
+      "valor_rating": 5,
+      "calibre": "Automático",
+      "cor_mostrador": "Preto",
+      "diametro": "41mm",
+      "cor_caixa": "Prateado",
+      "cor_bisel": "Azul",
+      "material_correia": "Aço Inoxidável",
+      "tipo_correia": "Bracelete",
+      "cor_correia": "Prateado",
+      "tipo_fecho": "Borboleta",
+      "descricao": "Relógio Bulova masculino da coleção Classic com movimento automático, caixa em aço inoxidável e mostrador analógico.",
+      "historia": "Comprado no DutyFree de GRU voltando de Buenos Aires, viagem que fizemos em comemoração do aniversário da Day\nViagem otima, marca o primeiro aniversário dela viajando, somente nos dois\nPrimeiro Relógio de Grife",
+      "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1796962571157-foto_0.jpg"
+      ],
+      "video": null
     }
   ],
   "caixas": [
