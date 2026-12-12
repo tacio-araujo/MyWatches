@@ -168,7 +168,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119361902-1-1000393534.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1792119368623-5-1000393170.jpg"
       ],
-      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4"
+      "video": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/videos/video-rlg-1792119305427-1793729550023.mp4",
+      "ordem": 999
     },
     {
       "id": "rlg-1792113087155",
@@ -201,7 +202,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792113069778-0-1000393418.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792113085523-4-1000393416.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792113688646",
@@ -231,7 +233,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1797097296978-foto_0.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114791207-1-1000393462.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114789489-0-1000393459.jpg",
-        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114792852-2-1000393464.jpg"
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114792852-2-1000393464.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1797097894379-foto_0.jpg"
       ],
       "video": null
     },
@@ -301,7 +304,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792078123926-1-ciloa1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792078129119-4-ciloa4.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792115285419",
