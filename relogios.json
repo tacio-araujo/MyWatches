@@ -599,6 +599,7 @@
       "descricao": "Referencia: 2415EL1A\nLinha: Acqua\nVidro: Cristal Mineral\nMaterial da Caixa: Aço Inoxidável\nMaterial da Pulseira: Aço Inoxidável\nModelo: Analógico\nMecanismo: Quartzo\nAlimentação: Óxido de Prata\nResistência à Água: 15ATM\nDiâmetro da Caixa: 44,5mm (sem coroa)\nPeso: 155g",
       "historia": "- Presente - Aniversário\n- União Simbolizada Para um Presente em Conjunto\n- Segundo Diver Inspirando Nas Cores do Rolex",
       "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1797089429981-foto_0.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080341486-0-Techonos2415EL1A.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080343179-1-Techonos2415EL1A1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080344867-2-Techonos2415EL1A2.jpeg",
@@ -607,8 +608,7 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080350903-6-Techonos2415EL1A6.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792080352409-7-Techonos2415EL1A7.jpeg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     },
     {
       "id": "rlg-1793707429868",
@@ -643,7 +643,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1796962414874",
