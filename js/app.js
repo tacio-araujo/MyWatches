@@ -306,7 +306,7 @@ function fecharModalSuave(modalId) {
       if (aba === 'geral' && typeof carregarDashboardGeral === 'function') carregarDashboardGeral();
       if (aba === 'galeria' && typeof renderizarGaleria === 'function') renderizarGaleria();
       if (aba === 'ex-colecao' && typeof renderizarExColecao === 'function') renderizarExColecao();
-      if (aba === 'sobre' && typeof renderizarSobre === 'function') renderizarSobre();
+      if (aba === 'sobre' && typeof renderizarSobre === 'function') { renderizarSobre(); animarTituloSobre(); }
 
       if (window.lucide) lucide.createIcons();
     }
@@ -2913,7 +2913,18 @@ function renderizarSobre() {
   const elConteudo = document.getElementById('sobre-conteudo-view');
   const elAdminAction = document.getElementById('admin-sobre-actions');
 
-  if (elTitulo) elTitulo.innerText = dadosSobre.titulo || SOBRE_PADRAO.titulo;
+  if (elTitulo) {
+    elTitulo.textContent = '';
+    const textoTitulo = document.createElement('span');
+    textoTitulo.className = 'titulo-texto';
+    textoTitulo.textContent = dadosSobre.titulo || SOBRE_PADRAO.titulo;
+    const penaTitulo = document.createElement('span');
+    penaTitulo.className = 'titulo-pena';
+    penaTitulo.setAttribute('aria-hidden', 'true');
+    penaTitulo.innerHTML = '<i data-lucide="feather"></i>';
+    elTitulo.appendChild(textoTitulo);
+    elTitulo.appendChild(penaTitulo);
+  }
   if (elData) elData.innerText = `Última atualização: ${dadosSobre.atualizado_em || '--/--/----'}`;
   if (elConteudo) elConteudo.innerText = dadosSobre.conteudo || SOBRE_PADRAO.conteudo;
 
@@ -3735,3 +3746,32 @@ document.addEventListener('scroll', agendarReavaliacaoCards, { passive: true, ca
 window.addEventListener('resize', agendarReavaliacaoCards);
 document.addEventListener('visibilitychange', agendarReavaliacaoCards);
 setInterval(() => { if (!document.hidden) reavaliarRotacaoCards(); }, 2000); // garante a escolha após trocas de aba ou de modal
+
+
+// ===== Título da carta: escrita com pena e floreio =====
+// Baixa a fonte caligráfica em segundo plano para a primeira escrita não piscar
+if (document.fonts && document.fonts.load) document.fonts.load("1em 'Pinyon Script'").catch(() => {});
+
+function animarTituloSobre() {
+  const titulo = document.getElementById('sobre-titulo-view');
+  const floreio = document.querySelector('#view-sobre .floreio-titulo');
+  if (!titulo) return;
+  const itens = [titulo, floreio].filter(Boolean);
+  itens.forEach(el => el.classList.remove('escrevendo', 'preparando'));
+  const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduzirMovimento) return; // sem animação: o título aparece pronto
+  itens.forEach(el => el.classList.add('preparando')); // esconde até a fonte estar pronta
+  const fonte = (document.fonts && document.fonts.load) ? document.fonts.load("1em 'Pinyon Script'") : Promise.resolve();
+  const limite = new Promise(r => setTimeout(r, 1200));
+  Promise.race([fonte, limite]).then(() => {
+    requestAnimationFrame(() => {
+      const tamanho = parseFloat(getComputedStyle(titulo).fontSize) || 32;
+      titulo.classList.toggle('sem-pena', titulo.offsetHeight > tamanho * 2.1); // título em 2 linhas: sem pena
+      itens.forEach(el => {
+        el.classList.remove('preparando');
+        void el.offsetWidth;
+        el.classList.add('escrevendo');
+      });
+    });
+  });
+}
