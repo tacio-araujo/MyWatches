@@ -84,7 +84,10 @@ function abrirModalSuave(modalId) {
   const dlg = el.querySelector('[role="dialog"]') || el;
   if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
   setTimeout(() => dlg.focus({ preventScroll: true }), 30);
-  if (modalId === 'modal-cadastro' && typeof sincronizarRatings === 'function') sincronizarRatings();
+  if (modalId === 'modal-cadastro') {
+    if (typeof sincronizarRatings === 'function') sincronizarRatings();
+    if (typeof atualizarCampoNumeracao === 'function') atualizarCampoNumeracao();
+  }
 }
 
 function fecharModalSuave(modalId) {
@@ -551,9 +554,9 @@ function fecharModalSuave(modalId) {
       const v = Math.max(1, Math.min(5, parseInt(r.valor_rating) || 5));
       const shell = 'bg-black/80 backdrop-blur border border-slate-700/60 rounded-full font-bold z-10 pointer-events-none';
       if (compacto) {
-        return `<span class="${shell} flex items-center gap-1 px-1.5 py-0.5"><span class="text-amber-400 text-[9px] leading-none">★${p}</span><span class="text-rose-400 text-[9px] leading-none">♥${a}</span><span class="text-emerald-400 text-[9px] leading-none">$${v}</span></span>`;
+        return `<span class="${shell} flex items-center gap-1 px-1.5 py-0.5"><span class="rating-ico rating-ico-estrela text-amber-400 text-[9px] leading-none">★${p}</span><span class="rating-ico rating-ico-coracao text-rose-400 text-[9px] leading-none">♥${a}</span><span class="rating-ico rating-ico-cifrao text-emerald-400 text-[9px] leading-none">$${v}</span></span>`;
       }
-      return `<span class="absolute top-2.5 right-2.5 ${shell} flex items-center gap-1.5 px-2 py-0.5"><span class="text-amber-400 text-[11px] leading-none">★ ${p}</span><span class="w-px h-3 bg-slate-700/70"></span><span class="text-rose-400 text-[11px] leading-none">♥ ${a}</span><span class="w-px h-3 bg-slate-700/70"></span><span class="text-emerald-400 text-[11px] leading-none">$ ${v}</span></span>`;
+      return `<span class="absolute top-2.5 right-2.5 ${shell} flex items-center gap-1.5 px-2 py-0.5"><span class="rating-ico rating-ico-estrela text-amber-400 text-[11px] leading-none">★ ${p}</span><span class="w-px h-3 bg-slate-700/70"></span><span class="rating-ico rating-ico-coracao text-rose-400 text-[11px] leading-none">♥ ${a}</span><span class="w-px h-3 bg-slate-700/70"></span><span class="rating-ico rating-ico-cifrao text-emerald-400 text-[11px] leading-none">$ ${v}</span></span>`;
     }
 
     function renderizarTudo() {
@@ -608,6 +611,7 @@ function fecharModalSuave(modalId) {
         return;
       }
 
+      setTimeout(aplicarAneisSelos, 0);
       grid.innerHTML = lista.map((r) => {
         const fotosQtd = r.fotos ? r.fotos.length : 0;
         const fotoPrincipal = fotosQtd > 0 ? miniatura(r.fotos[0], 800) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
@@ -663,7 +667,10 @@ function fecharModalSuave(modalId) {
               </div>
               <div class="p-2 sm:p-2.5 flex-1 flex flex-col justify-between">
                 <div class="cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
-                  <p class="text-[9px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</p>
+                  <div class="flex items-center justify-between gap-1">
+                    <p class="text-[9px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</p>
+                    ${etiquetaNumeracao(r)}
+                  </div>
                   <h3 class="text-xs font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-sky-400 transition">${r.modelo}</h3>
                 </div>
                 <div class="mt-2 pt-1.5 border-t border-slate-200/80 dark:border-[#132238] flex items-center justify-between text-[9px] text-slate-400">
@@ -713,6 +720,7 @@ function fecharModalSuave(modalId) {
                     <span class="text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</span>
                     ${renderTriRatingBadge(r, true)}
                     ${renderSelos(r, 'lista')}
+                    ${etiquetaNumeracao(r)}
                   </div>
                   <h3 class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate group-hover/title:text-sky-400 transition">${r.modelo}</h3>
                   <div class="flex flex-wrap items-center gap-x-2 text-[10px] text-slate-400 mt-0.5">
@@ -1022,7 +1030,7 @@ function fecharModalSuave(modalId) {
           labels: Object.keys(contagemTipos),
           datasets: [{
             data: Object.values(contagemTipos),
-            backgroundColor: ['#c5a059', '#38bdf8', '#34d399', '#a78bfa', '#94a3b8', '#fb923c'],
+            backgroundColor: paletaTipos(),
             borderColor: borderColor,
             borderWidth: 2,
             hoverOffset: 5
@@ -1032,16 +1040,19 @@ function fecharModalSuave(modalId) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '74%',
+          cutout: '80%',
+          layout: { padding: { bottom: Math.min(92, 26 * Math.ceil(totalEstilos / 3) + 10) } },
           plugins: {
             centerCutoutMetric: { total: totalEstilos, sublabel: 'Estilos' },
             legend: {
-              position: 'bottom',
+              display: false,
               labels: { color: textColor, boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', font: { size: 10, family: 'Inter' }, padding: 10 }
             }
           }
         }
       });
+
+      renderizarLegendaTipos(contagemTipos);
 
       // 3. Gráfico de Mecanismos / Calibres
       const contagemMovimentos = { 'Automático': 0, 'Quartzo': 0, 'Manual': 0, 'Outros': 0 };
@@ -1053,34 +1064,7 @@ function fecharModalSuave(modalId) {
         else contagemMovimentos['Outros']++;
       });
       Object.keys(contagemMovimentos).forEach(k => { if (contagemMovimentos[k] === 0) delete contagemMovimentos[k]; });
-      if (chartMovimentosInst) chartMovimentosInst.destroy();
-      const ctxMovimentos = document.getElementById('chartMovimentos').getContext('2d');
-      chartMovimentosInst = new Chart(ctxMovimentos, {
-        type: 'doughnut',
-        data: {
-          labels: Object.keys(contagemMovimentos),
-          datasets: [{
-            data: Object.values(contagemMovimentos),
-            backgroundColor: ['#34d399', '#38bdf8', '#c5a059', '#94a3b8'],
-            borderColor: borderColor,
-            borderWidth: 2,
-            hoverOffset: 5
-          }]
-        },
-        plugins: [centerCutoutPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '74%',
-          plugins: {
-            centerCutoutMetric: { total: totalPecas, sublabel: 'Calibres' },
-            legend: {
-              position: 'bottom',
-              labels: { color: textColor, boxWidth: 7, boxHeight: 7, usePointStyle: true, pointStyle: 'circle', font: { size: 10, family: 'Inter' }, padding: 10 }
-            }
-          }
-        }
-      });
+      renderizarMecanismos(contagemMovimentos, totalPecas);
 
       // 4. Gráfico Maiores Valores
       const pecasOrdenadasValor = [...relogios].filter(r => (parseFloat(r.valor) || 0) > 0).sort((a, b) => (b.valor || 0) - (a.valor || 0)).slice(0, 7);
@@ -1644,6 +1628,7 @@ function fecharModalSuave(modalId) {
       const origemLabel = isPresente ? 'Presente de' : 'Origem';
       const campos = [
         { label: 'Tipo de Aquisição', valor: isPresente ? '🎁 Presente Ganho' : '🛒 Compra Pessoal', destaqueTipo: true },
+        { label: 'Numeração', valor: (r.numeracao && (r.selos || []).includes('limitada')) ? `Nº ${r.numeracao}` : '', destaque: true },
         { label: 'Selos', valor: selosDaPeca(r).filter(s => s.id !== 'presente').map(s => s.titulo || s.label).join(' · '), destaque: true },
         { label: 'Classificação', valor: `★ ${p} · ♥ ${a} · $ ${v}`, destaque: true },
         { label: 'Tipo', valor: r.tipo },
@@ -2243,6 +2228,7 @@ Retorne APENAS o JSON.`;
       document.getElementById('tipo').value = r.tipo || '';
       document.getElementById('tipo-aquisicao').value = r.tipo_aquisicao || 'compra';
       ['limitada', 'replica', 'inspirado', 'homage'].forEach(s => { const c = document.getElementById('selo-' + s); if (c) c.checked = (r.selos || []).includes(s); });
+      const campoNumeracao = document.getElementById('numeracao'); if (campoNumeracao) campoNumeracao.value = r.numeracao || '';
       document.getElementById('data_compra').value = r.data_compra || '';
       document.getElementById('valor').value = r.valor || '';
       document.getElementById('origem').value = r.origem || '';
@@ -2324,6 +2310,7 @@ Retorne APENAS o JSON.`;
         tipo: document.getElementById('tipo').value.trim(),
         tipo_aquisicao: document.getElementById('tipo-aquisicao').value,
         selos: ['limitada', 'replica', 'inspirado', 'homage'].filter(s => { const c = document.getElementById('selo-' + s); return c && c.checked; }),
+        numeracao: (document.getElementById('selo-limitada') && document.getElementById('selo-limitada').checked) ? ((document.getElementById('numeracao').value || '').trim() || undefined) : undefined,
         data_compra: document.getElementById('data_compra').value,
         valor: parseFloat(document.getElementById('valor').value) || 0,
         origem: document.getElementById('origem').value.trim(),
@@ -2548,7 +2535,7 @@ async function salvarCaixaLocal(e) {
         btnSync.innerHTML = `<i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>Sincronizar</span>`;
         lucide.createIcons();
       }
-      }
+    }
    
     async function salvarJsonGithub(mensagemCommit) {
       const updatedJsonContent = btoa(unescape(encodeURIComponent(JSON.stringify(bancoDados, null, 2))));
@@ -2680,24 +2667,24 @@ async function salvarCaixaLocal(e) {
       const pills = [
         { id: 'todos', label: `Todos (${totalTodos})`, icon: 'layers' },
         { id: 'presente', label: `Presentes (${totalPres})`, icon: 'gift' },
-        { id: 'automatico', label: `Automáticos (${totalAut})`, icon: 'cog' },
-        { id: 'quartzo', label: `Quartzo (${totalQtz})`, icon: 'zap' },
-        { id: 'cronografo', label: `Cronógrafos (${totalCrono})`, icon: 'timer' },
-        { id: 'diver', label: `Diver (${totalDiver})`, icon: 'anchor' },
         { id: 'limitada', label: `Limitadas (${contarSelo('limitada')})`, icon: 'gem' },
         { id: 'replica', label: `Réplicas (${contarSelo('replica')})`, icon: 'copy' },
         { id: 'inspirado', label: `Inspirados (${contarSelo('inspirado')})`, icon: 'lightbulb' },
-        { id: 'homage', label: `Homage (${contarSelo('homage')})`, icon: 'award' }
+        { id: 'homage', label: `Homage (${contarSelo('homage')})`, icon: 'award' },
+        { id: 'automatico', label: `Automáticos (${totalAut})`, icon: 'cog' },
+        { id: 'quartzo', label: `Quartzo (${totalQtz})`, icon: 'zap' },
+        { id: 'cronografo', label: `Cronógrafos (${totalCrono})`, icon: 'timer' },
+        { id: 'diver', label: `Diver (${totalDiver})`, icon: 'anchor' }
       ];
 
       setTimeout(() => pills.forEach(p => { const m = p.label.match(/^(.*) \((\d+)\)$/); if (m) animarContagem('pill-' + p.id, parseInt(m[2], 10), (n) => `${m[1]} (${n})`, true, 800, true); }), 0);
       container.innerHTML = pills.map(p => {
         const ativo = filtroPillAtivo === p.id;
         const cls = ativo
-          ? "bg-sky-500 text-slate-950 font-semibold shadow-sm"
-          : "border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#070e1a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+          ? "pill-filtro ativo font-semibold shadow-sm"
+          : "pill-filtro";
         return `
-          <button type="button" data-action="definirFiltroPill" data-args='["${p.id}"]' class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap transition text-[11px] ${cls}">
+          <button type="button" style="--c: ${corPill(p.id)}" data-action="definirFiltroPill" data-args='["${p.id}"]' class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap transition text-[11px] ${cls}">
             <i data-lucide="${p.icon}" class="w-3 h-3 flex-shrink-0"></i>
             <span id="pill-${p.id}">${p.label}</span>
           </button>
@@ -3182,7 +3169,8 @@ async function salvarSobre() {
       renderizarTudo();
       salvarEstadoLocalIndexedDB();
     }
-function removerExColecao(id) {
+
+    function removerExColecao(id) {
       if (!bancoDados.ex_colecao) return;
       const idx = bancoDados.ex_colecao.findIndex(x => String(x.id) === String(id));
       if (idx === -1) return;
@@ -3324,7 +3312,7 @@ function renderSelos(r, modo) {
   if (!selos.length) return '';
   if (modo === 'completo') {
     return '<div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1 max-w-[62%] z-10">' + selos.map(s =>
-      `<span class="${s.cor} text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow" title="${s.titulo}"><i data-lucide="${s.icone}" class="w-3 h-3"></i> ${s.label}</span>`).join('') + '</div>';
+      `<span class="${s.cor} text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow" title="${s.titulo}"><i data-lucide="${s.icone}" class="w-3 h-3"></i> ${s.id === 'limitada' && r.numeracao ? s.label + ' · ' + r.numeracao : s.label}</span>`).join('') + '</div>';
   }
   if (modo === 'icone') {
     return '<div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1 max-w-[55%] z-10">' + selos.map(s =>
@@ -3413,6 +3401,8 @@ async function finalizarSplash() {
     console.warn('Etapas finais da abertura:', e);
   }
 }
+
+
 // ===== Classificação por ícones (prestígio, afeto e valor) =====
 // Os <select> continuam existindo (escondidos) e guardam o valor; os ícones só os controlam.
 function renderizarRating(idSelect) {
@@ -3446,3 +3436,110 @@ function definirRating(idSelect, valor) {
 function sincronizarRatings() {
   ['rating-prestigio', 'rating-afeto', 'rating-valor'].forEach(renderizarRating);
 }
+
+
+// ===== Anel de cor por selo nos cards =====
+function coresDosSelos() {
+  return { presente: '#fb7185', limitada: '#fbbf24', replica: '#8b5cf6', inspirado: '#2dd4bf', homage: '#38bdf8' };
+}
+
+// Depois de desenhar a lista, pinta o anel de cada card conforme os selos da peça
+function aplicarAneisSelos() {
+  const grid = document.getElementById('grid-relogios');
+  if (!grid) return;
+  const cores = coresDosSelos();
+  Array.from(grid.children).forEach((card) => {
+    const alvo = card.querySelector('[data-action="abrirDetalhes"]');
+    if (!alvo) return;
+    let id;
+    try { id = JSON.parse(alvo.getAttribute('data-args'))[0]; } catch (_) { return; }
+    const r = bancoDados.relogios.find(x => x.id === id);
+    if (!r) return;
+    const selos = selosDaPeca(r);
+    card.classList.remove('card-selo', 'card-limitada');
+    card.style.removeProperty('--anel');
+    if (!selos.length) return;
+    const lista = selos.map(s => cores[s.id]);
+    card.style.setProperty('--anel', lista.length === 1 ? lista[0] : 'linear-gradient(135deg, ' + lista.join(', ') + ')');
+    card.classList.add('card-selo');
+    if (selos.some(s => s.id === 'limitada')) card.classList.add('card-limitada');
+  });
+}
+
+// Etiqueta dourada com a numeração (só para Edição Limitada)
+function etiquetaNumeracao(r) {
+  if (!r.numeracao || !(r.selos || []).includes('limitada')) return '';
+  const texto = String(r.numeracao).replace(/[<>&"]/g, '');
+  return `<span class="etiqueta-num" title="Edição Limitada">Nº ${texto}</span>`;
+}
+
+// Mostra o campo de numeração no cadastro quando "Edição Limitada" está marcada
+function atualizarCampoNumeracao() {
+  const marcada = document.getElementById('selo-limitada');
+  const caixa = document.getElementById('numeracao-box');
+  if (caixa) caixa.classList.toggle('hidden', !(marcada && marcada.checked));
+}
+
+// ===== Cores dos filtros =====
+function corPill(id) {
+  const cores = {
+    todos: '129,140,248', presente: '251,113,133', limitada: '251,191,36', replica: '167,139,250',
+    inspirado: '45,212,191', homage: '56,189,248', automatico: '52,211,153', quartzo: '251,146,60',
+    cronografo: '232,121,249', diver: '96,165,250'
+  };
+  return cores[id] || '148,163,184';
+}
+
+// ===== Dashboard =====
+function paletaTipos() {
+  return ['#c5a059', '#38bdf8', '#34d399', '#a78bfa', '#fb923c', '#f472b6', '#2dd4bf', '#facc15', '#94a3b8', '#60a5fa'];
+}
+
+// Legenda do gráfico de Estilos em etiquetas com número
+function renderizarLegendaTipos(contagem) {
+  const el = document.getElementById('legenda-tipos');
+  if (!el) return;
+  const cores = paletaTipos();
+  const nomes = Object.keys(contagem);
+  el.innerHTML = nomes.map((nome, i) =>
+    `<span class="chip-legenda"><i style="background:${cores[i % cores.length]}"></i>${nome} <b id="leg-tipo-${i}">0</b></span>`
+  ).join('');
+  nomes.forEach((nome, i) => animarContagem('leg-tipo-' + i, contagem[nome], null, true, 1000));
+}
+
+// Mecanismos: uma barra única dividida em segmentos, com legenda e porcentagem
+function renderizarMecanismos(contagem, total) {
+  const barra = document.getElementById('barra-mecanismos');
+  const legenda = document.getElementById('legenda-mecanismos');
+  if (!barra || !legenda) return;
+  const cores = { 'Automático': '#34d399', 'Quartzo': '#38bdf8', 'Manual': '#c5a059', 'Outros': '#94a3b8' };
+  const nomes = Object.keys(contagem);
+  const soma = nomes.reduce((acc, n) => acc + contagem[n], 0) || 1;
+  animarContagem('mov-total', total, null, true, 1000);
+  barra.innerHTML = nomes.map((n, i) =>
+    `<div class="seg-mec" data-pct="${(contagem[n] / soma) * 100}" style="background:${cores[n] || '#94a3b8'}" title="${n}: ${contagem[n]}"></div>`
+  ).join('');
+  legenda.innerHTML = nomes.map((n, i) => `
+    <div class="flex items-center gap-2 text-xs">
+      <i class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${cores[n] || '#94a3b8'}"></i>
+      <span class="flex-1 text-slate-700 dark:text-slate-300">${n}</span>
+      <b id="mec-n-${i}" class="tabular-nums text-slate-900 dark:text-white">0</b>
+      <span id="mec-p-${i}" class="w-10 text-right text-slate-500 tabular-nums">0%</span>
+    </div>`).join('');
+  nomes.forEach((n, i) => {
+    animarContagem('mec-n-' + i, contagem[n], null, true, 1000);
+    animarContagem('mec-p-' + i, Math.round((contagem[n] / soma) * 100), (v) => v + '%', true, 1000);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    barra.querySelectorAll('.seg-mec').forEach(seg => { seg.style.width = seg.dataset.pct + '%'; });
+  }));
+}
+
+// ===== Fotos: a imagem entra com fade quando termina de carregar =====
+document.addEventListener('load', (e) => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || img.getAttribute('loading') !== 'lazy') return;
+  img.classList.remove('carregada');
+  void img.offsetWidth; // reinicia a animação a cada foto nova
+  img.classList.add('carregada');
+}, true);
