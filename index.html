@@ -15,7 +15,7 @@
   <script>tailwind.config = { darkMode: 'class' }</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
   <!-- Conversor de HEIC para JPG no navegador -->
   <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.525.0/dist/umd/lucide.min.js"></script>
@@ -354,9 +354,24 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-800 gap-4">
           <div>
             <span class="text-xs uppercase tracking-widest text-amber-500/80 font-mono">Arquivo Pessoal & Legado</span>
-            <h2 id="sobre-titulo-view" class="font-serif text-2xl sm:text-3xl text-amber-100 font-bold mt-1 tracking-wide">
+            <h2 id="sobre-titulo-view" class="titulo-manuscrito text-amber-100 mt-1">
               Tempo, Memórias & Legado
             </h2>
+            <svg class="floreio-titulo" viewBox="0 0 260 30" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="floreio-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="0">
+                  <stop offset="0" stop-color="#f59e0b" stop-opacity="0"/>
+                  <stop offset=".22" stop-color="#fbbf24"/>
+                  <stop offset=".78" stop-color="#fbbf24"/>
+                  <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="tr tr-linha" pathLength="1" d="M96 18 H4"/>
+              <path class="tr tr-curva" pathLength="1" d="M96 18 C104 18 108 8 118 8 C126 8 128 16 122 18 C117 20 114 14 119 12"/>
+              <path class="losango" d="M130 14 L134 18 L130 22 L126 18 Z"/>
+              <path class="tr tr-curva" pathLength="1" d="M164 18 C156 18 152 8 142 8 C134 8 132 16 138 18 C143 20 146 14 141 12"/>
+              <path class="tr tr-linha" pathLength="1" d="M164 18 H256"/>
+            </svg>
             <p id="sobre-data-view" class="text-xs text-slate-500 mt-1 font-mono">Última atualização: --/--/----</p>
           </div>
 
