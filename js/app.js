@@ -612,6 +612,7 @@ function fecharModalSuave(modalId) {
       }
 
       setTimeout(aplicarAneisSelos, 0);
+      setTimeout(reavaliarRotacaoCards, 50);
       grid.innerHTML = lista.map((r) => {
         const fotosQtd = r.fotos ? r.fotos.length : 0;
         const fotoPrincipal = fotosQtd > 0 ? miniatura(r.fotos[0], 800) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
@@ -758,6 +759,7 @@ function fecharModalSuave(modalId) {
         return;
       }
 
+      setTimeout(reavaliarRotacaoCards, 50);
       grid.innerHTML = bancoDados.caixas.map((c) => {
         const fotosQtd = c.fotos ? c.fotos.length : 0;
         const fotoCapa = fotosQtd > 0 ? miniatura(c.fotos[0], 800) : 'https://placehold.co/800x500/0a1322/38bdf8?text=Sem+Foto';
@@ -1334,8 +1336,10 @@ function fecharModalSuave(modalId) {
         }
         imgZoom.classList.remove('hidden');
         imgZoom.src = item.url;
+        reiniciarFadeGaleria(imgZoom);
       }
       document.getElementById('galeria-contador-fotos').innerText = `${indiceGaleriaModal + 1}/${midiasGaleriaModal.length}`;
+      sincronizarSlideshowGaleria();
       const thumbs = document.getElementById('galeria-thumbs');
       if (thumbs) {
         thumbs.innerHTML = midiasGaleriaModal.map((m, i) => `
@@ -1394,6 +1398,7 @@ function fecharModalSuave(modalId) {
     }
 
     function fecharModalGaleria() {
+      pararSlideshowGaleria();
       const vidPlayer = document.getElementById('galeria-video-player');
       if (vidPlayer) {
         vidPlayer.pause();
@@ -3543,3 +3548,190 @@ document.addEventListener('load', (e) => {
   void img.offsetWidth; // reinicia a animação a cada foto nova
   img.classList.add('carregada');
 }, true);
+
+
+// ===== Carrossel: tempos e estado =====
+const CARROSSEL = { slideshowMs: 5000, cardsMs: 5000, pausaAposToqueMs: 6000, deslocamentoSegundoCardMs: 2500 };
+const slideshowGaleria = { ativo: false, timer: null };
+
+// ===== Galeria em tela cheia: apresentação automática =====
+function reiniciarFadeGaleria(img) {
+  img.classList.remove('galeria-fade');
+  void img.offsetWidth;
+  img.classList.add('galeria-fade');
+}
+
+function atualizarBotaoSlideshow() {
+  const btn = document.getElementById('galeria-btn-slideshow');
+  const play = document.getElementById('galeria-ico-play');
+  const pause = document.getElementById('galeria-ico-pause');
+  if (play) play.classList.toggle('hidden', slideshowGaleria.ativo);
+  if (pause) pause.classList.toggle('hidden', !slideshowGaleria.ativo);
+  if (btn) {
+    btn.setAttribute('aria-pressed', slideshowGaleria.ativo ? 'true' : 'false');
+    btn.setAttribute('aria-label', slideshowGaleria.ativo ? 'Pausar apresentação' : 'Iniciar apresentação');
+    btn.classList.toggle('text-sky-400', slideshowGaleria.ativo);
+  }
+}
+
+function agendarProximoSlide() {
+  clearTimeout(slideshowGaleria.timer);
+  const barra = document.getElementById('galeria-progresso');
+  const vid = document.getElementById('galeria-video-player');
+  const item = midiasGaleriaModal[indiceGaleriaModal];
+  if (barra) { barra.style.transition = 'none'; barra.style.width = '0%'; }
+  if (!slideshowGaleria.ativo || !item) return;
+  if (item.tipo === 'video') {
+    // vídeo: espera terminar uma vez e só então passa para o próximo
+    if (vid) { vid.loop = false; vid.onended = () => { if (slideshowGaleria.ativo) navegarFotoGaleria(1); }; }
+    return;
+  }
+  if (vid) vid.onended = null;
+  if (barra) {
+    void barra.offsetWidth;
+    barra.style.transition = 'width ' + CARROSSEL.slideshowMs + 'ms linear';
+    barra.style.width = '100%';
+  }
+  slideshowGaleria.timer = setTimeout(() => {
+    if (!slideshowGaleria.ativo) return;
+    if (zoomNivel > 1 || document.hidden) { agendarProximoSlide(); return; } // não troca enquanto há zoom
+    navegarFotoGaleria(1);
+  }, CARROSSEL.slideshowMs);
+}
+
+function iniciarSlideshowGaleria() {
+  if (midiasGaleriaModal.length <= 1) return;
+  slideshowGaleria.ativo = true;
+  atualizarBotaoSlideshow();
+  agendarProximoSlide();
+}
+
+function pararSlideshowGaleria() {
+  slideshowGaleria.ativo = false;
+  clearTimeout(slideshowGaleria.timer);
+  const barra = document.getElementById('galeria-progresso');
+  if (barra) { barra.style.transition = 'none'; barra.style.width = '0%'; }
+  const vid = document.getElementById('galeria-video-player');
+  if (vid) { vid.loop = true; vid.onended = null; }
+  atualizarBotaoSlideshow();
+}
+
+function alternarSlideshowGaleria() {
+  if (slideshowGaleria.ativo) pararSlideshowGaleria(); else iniciarSlideshowGaleria();
+}
+
+// Chamada a cada troca de mídia: mostra/esconde o botão e reinicia os 5 segundos
+function sincronizarSlideshowGaleria() {
+  const btn = document.getElementById('galeria-btn-slideshow');
+  const varias = midiasGaleriaModal.length > 1;
+  if (btn) btn.classList.toggle('hidden', !varias);
+  if (!varias && slideshowGaleria.ativo) pararSlideshowGaleria();
+  else if (slideshowGaleria.ativo) agendarProximoSlide();
+}
+
+// ===== Cards: rotação automática das fotos só nos cards em foco =====
+const rotacaoCards = { timers: new Map(), hover: null, avaliando: null };
+
+function cardDoElemento(el) {
+  const grid = el && el.closest ? el.closest('#grid-relogios, #grid-caixas') : null;
+  if (!grid) return null;
+  let card = el;
+  while (card && card.parentElement !== grid) card = card.parentElement;
+  return card || null;
+}
+
+function algumModalAberto() {
+  return MODAIS_FECHAVEIS.some(([id]) => modalEstaAberto(document.getElementById(id)));
+}
+
+function rotacaoPermitida() {
+  const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const economia = navigator.connection && navigator.connection.saveData;
+  return !reduz && !economia && !document.hidden;
+}
+
+// Troca a foto do card carregando antes a próxima (sem piscar)
+function avancarFotoAutomatica(card) {
+  const img = card.querySelector('img[id^="card-img-"], img[id^="caixa-card-img-"]');
+  if (!img) return;
+  const ehCaixa = img.id.indexOf('caixa-') === 0;
+  const id = img.id.replace(ehCaixa ? 'caixa-card-img-' : 'card-img-', '');
+  const item = (ehCaixa ? bancoDados.caixas : bancoDados.relogios).find(x => x.id === id);
+  if (!item || !item.fotos || item.fotos.length <= 1) return;
+  const proximo = ((parseInt(img.dataset.idx || '0', 10) || 0) + 1) % item.fotos.length;
+  const url = miniatura(item.fotos[proximo], 800);
+  const pre = new Image();
+  pre.onload = () => {
+    if (!document.contains(img)) return;
+    img.src = url;
+    img.dataset.idx = proximo;
+    const contador = document.getElementById((ehCaixa ? 'caixa-card-photo-idx-' : 'card-photo-idx-') + id);
+    if (contador) contador.innerText = (proximo + 1) + '/' + item.fotos.length;
+  };
+  pre.src = url;
+}
+
+function agendarRotacaoCard(card, atraso) {
+  clearTimeout(rotacaoCards.timers.get(card));
+  const t = setTimeout(() => {
+    if (!rotacaoCards.timers.has(card) || !document.contains(card)) return;
+    const parado = !rotacaoPermitida() || algumModalAberto() || rotacaoCards.hover === card;
+    if (!parado) avancarFotoAutomatica(card);
+    agendarRotacaoCard(card, parado ? 1500 : CARROSSEL.cardsMs);
+  }, atraso);
+  rotacaoCards.timers.set(card, t);
+}
+
+function pararRotacaoCards() {
+  rotacaoCards.timers.forEach(t => clearTimeout(t));
+  rotacaoCards.timers.clear();
+}
+
+// Escolhe os cards em foco (os mais perto do centro da tela) e liga/desliga os timers
+function reavaliarRotacaoCards() {
+  const maximo = { 'grid-1': 1, 'grid-2': 2 }[modoVisualizacao] || 0;
+  if (!maximo || !rotacaoPermitida()) { pararRotacaoCards(); return; }
+  const candidatos = [];
+  ['grid-relogios', 'grid-caixas'].forEach((gid) => {
+    const grid = document.getElementById(gid);
+    if (!grid || grid.offsetParent === null) return;
+    Array.from(grid.children).forEach((card) => {
+      if (!card.querySelector('[data-action="mudarFotoCard"], [data-action="mudarFotoCardCaixa"]')) return; // só quem tem mais de 1 foto
+      const r = card.getBoundingClientRect();
+      const visivel = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (r.height <= 0 || visivel / r.height < 0.5) return;
+      candidatos.push({ card, dist: Math.abs((r.top + r.bottom) / 2 - window.innerHeight / 2), x: r.left });
+    });
+  });
+  const foco = candidatos.sort((a, b) => a.dist - b.dist).slice(0, maximo).sort((a, b) => a.x - b.x).map(c => c.card);
+  Array.from(rotacaoCards.timers.keys()).forEach((card) => {
+    if (!foco.includes(card)) { clearTimeout(rotacaoCards.timers.get(card)); rotacaoCards.timers.delete(card); }
+  });
+  foco.forEach((card, i) => {
+    if (!rotacaoCards.timers.has(card)) agendarRotacaoCard(card, CARROSSEL.cardsMs + i * CARROSSEL.deslocamentoSegundoCardMs);
+  });
+}
+
+function agendarReavaliacaoCards() {
+  clearTimeout(rotacaoCards.avaliando);
+  rotacaoCards.avaliando = setTimeout(reavaliarRotacaoCards, 150);
+}
+
+// Tocou ou clicou no card: a próxima troca automática só vem depois da pausa
+document.addEventListener('pointerdown', (e) => {
+  const card = cardDoElemento(e.target);
+  if (card && rotacaoCards.timers.has(card)) agendarRotacaoCard(card, CARROSSEL.pausaAposToqueMs);
+}, { passive: true, capture: true });
+
+// Mouse em cima do card: pausa (só em aparelhos com mouse)
+if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mouseover', (e) => { rotacaoCards.hover = cardDoElemento(e.target); }, { passive: true });
+  document.addEventListener('mouseout', (e) => {
+    if (!e.relatedTarget || cardDoElemento(e.relatedTarget) !== rotacaoCards.hover) rotacaoCards.hover = null;
+  }, { passive: true });
+}
+
+document.addEventListener('scroll', agendarReavaliacaoCards, { passive: true, capture: true });
+window.addEventListener('resize', agendarReavaliacaoCards);
+document.addEventListener('visibilitychange', agendarReavaliacaoCards);
+setInterval(() => { if (!document.hidden) reavaliarRotacaoCards(); }, 2000); // garante a escolha após trocas de aba ou de modal
