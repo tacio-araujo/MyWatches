@@ -657,6 +657,10 @@
           <h3 id="galeria-modelo" class="text-xs sm:text-sm font-bold text-white truncate"></h3>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <button id="galeria-btn-slideshow" data-action="alternarSlideshowGaleria" aria-label="Iniciar apresentação" aria-pressed="false" title="Apresentação automática (5 s por foto)" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/60 transition">
+            <span id="galeria-ico-play"><i data-lucide="play" class="w-5 h-5"></i></span>
+            <span id="galeria-ico-pause" class="hidden"><i data-lucide="pause" class="w-5 h-5"></i></span>
+          </button>
           <button data-action="fecharModalGaleria" aria-label="Fechar" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/60 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -674,6 +678,7 @@
         <button data-action="navegarFotoGaleria" data-args='[1]' data-event title="Próxima" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white p-2 sm:p-2.5 rounded-full border border-slate-700/60 z-20 transition backdrop-blur-sm">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
+        <div class="absolute top-0 left-0 right-0 h-0.5 z-20 pointer-events-none"><div id="galeria-progresso" class="h-full w-0 bg-sky-400"></div></div>
         <span id="galeria-contador-fotos" class="absolute bottom-2.5 right-2.5 bg-black/80 border border-slate-800 px-2.5 py-0.5 rounded-md text-[10px] text-slate-300 font-mono z-20 pointer-events-none">1/1</span>
       </div>
       <!-- Barra Inferior de Miniaturas -->
