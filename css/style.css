@@ -148,3 +148,7 @@ html:not(.dark) .pill-filtro:not(.ativo) i { color: rgb(var(--c)); filter: satur
 html:not(.dark) .chip-legenda { color: #475569; }
 html:not(.dark) .chip-legenda b { color: #0f172a; }
 .seg-mec { height: 100%; width: 0; transition: width 1s cubic-bezier(.22, 1, .36, 1); }
+
+/* ===== Galeria: troca suave da foto na tela cheia ===== */
+@keyframes galeria-fade { from { opacity: 0; } to { opacity: 1; } }
+#galeria-img-zoom.galeria-fade { animation: galeria-fade .4s ease-out; }
