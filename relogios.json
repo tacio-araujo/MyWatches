@@ -1,36 +1,6 @@
 {
   "relogios": [
     {
-      "id": "rlg-1793921684993",
-      "marca": "Apple",
-      "modelo": "Watch SE",
-      "tipo": "Smartwatch",
-      "tipo_aquisicao": "presente",
-      "data_compra": "2023-12-05",
-      "valor": 1890,
-      "origem": "Para a Day",
-      "prestigio": 5,
-      "afeto": 5,
-      "valor_rating": 5,
-      "calibre": "Apple S8",
-      "cor_mostrador": "Digital (Display OLED)",
-      "diametro": "44mm",
-      "cor_caixa": "Starlight (Estelar / Dourado claro)",
-      "cor_bisel": "",
-      "material_correia": "Fluoroelastômero",
-      "tipo_correia": "Correia",
-      "cor_correia": "Starlight (Estelar)",
-      "tipo_fecho": "Pin-and-tuck (Pino)",
-      "descricao": "",
-      "historia": "- Presente - Aniversário - Day\n- Mudança para Apple / Celular + Smartwatch",
-      "fotos": [
-        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794185313273-foto_0.jpg"
-      ],
-      "video": null,
-      "ordem": 999,
-      "selos": []
-    },
-    {
       "id": "rlg-1793921945837",
       "marca": "Samsung",
       "modelo": "Galaxy Watch 6",
