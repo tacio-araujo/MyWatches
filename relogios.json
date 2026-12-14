@@ -784,6 +784,19 @@
       "status": "a_entregar",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211257351-pd_1797211234405.jpg",
       "notas": "Comprado na BlackFriday, adicionei esse relógio para acrescentar ao amigo secreto/presente de Natal"
+    },
+    {
+      "id": "pd-1797211619025",
+      "marca": "Haylou",
+      "modelo": "Solar Lite",
+      "movimento": "Smartwatch",
+      "para_quem": "Kaíque",
+      "ocasiao": "Aniversário",
+      "data": "2025-04-25",
+      "valor": 210,
+      "status": "entregue",
+      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211672582-pd_1797211666551.jpg",
+      "notas": "Primeiro relogio"
     }
   ],
   "sobre": {
