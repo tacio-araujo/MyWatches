@@ -797,6 +797,19 @@
       "status": "entregue",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211672582-pd_1797211666551.jpg",
       "notas": "Primeiro relogio"
+    },
+    {
+      "id": "pd-1797286037033",
+      "marca": "Apple",
+      "modelo": "Watch SE",
+      "movimento": "SmartWatch",
+      "para_quem": "Day",
+      "ocasiao": "Natal",
+      "data": "2023-12-25",
+      "valor": 1890,
+      "status": "entregue",
+      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797286066290-pd_1797286037041.jpg",
+      "notas": "Para acompanhar o Iphone 14 que ganhou de aniversário"
     }
   ],
   "sobre": {
