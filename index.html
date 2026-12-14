@@ -340,9 +340,95 @@
         </div>
       </div>
 
+      <!-- Alternância: peças que tive / presentes que dei -->
+      <div id="arquivo-switch" class="flex flex-wrap gap-2">
+        <button type="button" id="arq-sub-pecas" data-action="alternarSubAbaArquivo" data-args='["pecas"]' style="--c: 148,163,184" class="pill-filtro ativo inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <i data-lucide="archive" class="w-3.5 h-3.5"></i> Peças que tive <b id="arq-n-pecas">0</b>
+        </button>
+        <button type="button" id="arq-sub-presentes" data-action="alternarSubAbaArquivo" data-args='["presentes"]' style="--c: 251,113,133" class="pill-filtro inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <i data-lucide="gift" class="w-3.5 h-3.5"></i> Presentes que dei <b id="arq-n-presentes">0</b>
+        </button>
+      </div>
+
+      <!-- Presentes que dei: separados da coleção -->
+      <div id="bloco-presentes-dados" class="hidden space-y-4">
+        <div class="card-navy rounded-xl p-3 sm:p-4 border border-slate-200/40 dark:border-[#132238]">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3 flex items-start gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 mt-0.5 flex-shrink-0"></i>
+            <span>Relógios novos que você compra para presentear. Ficam separados da sua coleção e não entram nos totais, nos gráficos nem nas caixas.</span>
+          </p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Presentes</p><p id="pd-resumo-total" class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">0</p></div>
+            <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Para entregar</p><p id="pd-resumo-pendentes" class="text-xl font-bold text-amber-400 tabular-nums">0</p></div>
+            <div><p class="text-[10px] uppercase tracking-wider text-slate-500">Investido</p><p id="pd-resumo-valor" class="text-xl font-bold text-emerald-400 tabular-nums">R$ 0,00</p></div>
+          </div>
+        </div>
+        <div id="grid-presentes-dados" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+      </div>
+
       <!-- O JavaScript preencherá este grid com os cards -->
       <div id="grid-ex-colecao" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
     </section>
+
+    <!-- MODAL: PRESENTE QUE DEI (fora da coleção) -->
+    <div id="modal-presente-dado" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 modal-closed">
+      <div class="card-navy border border-slate-700 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]" role="dialog" aria-modal="true" aria-label="Presente que dei">
+        <div class="p-4 border-b border-slate-700/60 flex items-center justify-between">
+          <h3 id="modal-presente-dado-title" class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="gift" class="w-4 h-4 text-rose-400"></i>
+            <span>Novo presente</span>
+          </h3>
+          <button data-action="fecharModalPresenteDado" aria-label="Fechar" class="text-slate-400 hover:text-white p-1 rounded-lg">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="form-presente-dado" data-submit="salvarPresenteDadoLocal" class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
+          <input type="hidden" id="edit-pd-id">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="pd-marca" class="block text-slate-400 mb-1 font-medium">Marca *</label><input type="text" id="pd-marca" required placeholder="Ex: Casio" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+            <div><label for="pd-modelo" class="block text-slate-400 mb-1 font-medium">Modelo *</label><input type="text" id="pd-modelo" required placeholder="Ex: Vintage A168" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="pd-movimento" class="block text-slate-400 mb-1 font-medium">Mecanismo</label><input type="text" id="pd-movimento" placeholder="Quartzo, Automático..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+            <div><label for="pd-valor-pago" class="block text-slate-400 mb-1 font-medium">Valor pago (R$)</label><input type="number" id="pd-valor-pago" min="0" step="0.01" inputmode="decimal" placeholder="0,00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="pd-para" class="block text-slate-400 mb-1 font-medium">Para quem *</label><input type="text" id="pd-para" required placeholder="Nome de quem vai receber" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+            <div><label for="pd-ocasiao" class="block text-slate-400 mb-1 font-medium">Ocasião</label>
+              <select id="pd-ocasiao" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500">
+                <option>Natal</option><option>Aniversário</option><option>Casamento</option><option>Formatura</option><option>Dia dos Pais</option><option>Dia das Mães</option><option>Dia dos Namorados</option><option>Amigo Secreto</option><option>Outra</option>
+              </select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="pd-data" class="block text-slate-400 mb-1 font-medium">Data da entrega</label><input type="date" id="pd-data" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"></div>
+            <div><label for="pd-status" class="block text-slate-400 mb-1 font-medium">Situação</label>
+              <select id="pd-status" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-sky-500"><option value="a_entregar">Para entregar</option><option value="entregue">Entregue</option></select></div>
+          </div>
+          <div>
+            <label for="pd-foto-file" class="block text-slate-400 mb-1 font-medium">Foto</label>
+            <input type="file" id="pd-foto-file" accept="image/*" class="w-full text-slate-400 text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-sky-400 hover:file:bg-slate-700 cursor-pointer">
+            <div id="pd-foto-preview-box" class="mt-2 hidden items-center gap-2 bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+              <img id="pd-foto-preview" alt="" class="w-12 h-12 rounded object-cover border border-slate-700">
+              <span class="text-[10px] text-slate-400">Prévia da imagem selecionada</span>
+            </div>
+          </div>
+          <div>
+            <label for="pd-notas" class="block text-slate-400 mb-1 font-medium">Mensagem / Notas</label>
+            <textarea id="pd-notas" rows="3" placeholder="Por que escolhi esse relógio, a mensagem do cartão..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white outline-none focus:border-sky-500 leading-relaxed"></textarea>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+            <button type="button" id="btn-excluir-modal-pd" data-action="excluirPresenteDadoModalAtual" class="hidden items-center gap-1.5 px-3 py-2 rounded-lg text-rose-400 hover:bg-rose-500/10 transition text-xs font-semibold">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Excluir</span>
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" data-action="fecharModalPresenteDado" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition text-xs">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition text-xs shadow-md">Salvar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- VIEW 4: SOBRE / CARTA -->
     <section id="view-sobre" class="hidden max-w-4xl mx-auto pb-20">
