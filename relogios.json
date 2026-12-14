@@ -534,7 +534,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114423163-4-1000386337.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792114416743-1-1000386329.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792290668615",
@@ -755,6 +756,34 @@
       "motivo": "Sem Bateria",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/ex-1794280035410-ex_1794280006936.jpg",
       "notas": "Peça importada do AliExpress, pouco uso e pouca durabilidade"
+    }
+  ],
+  "presentes_dados": [
+    {
+      "id": "pd-1797210729866",
+      "marca": "Casio",
+      "modelo": "A158wa-1df",
+      "movimento": "Digital",
+      "para_quem": "Ederson",
+      "ocasiao": "Amigo Secreto",
+      "data": "2026-12-25",
+      "valor": 116,
+      "status": "a_entregar",
+      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211254198-pd_1797210861464.jpg",
+      "notas": "Escolhido por ele, para amigo secreto, por conta do valor baixo, adicionei mais 1 na compra"
+    },
+    {
+      "id": "pd-1797211092089",
+      "marca": "Casio",
+      "modelo": "Youth MW-240-1e",
+      "movimento": "Quartzo",
+      "para_quem": "Ederson",
+      "ocasiao": "Amigo Secreto",
+      "data": "2026-12-25",
+      "valor": 134,
+      "status": "a_entregar",
+      "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211257351-pd_1797211234405.jpg",
+      "notas": "Comprado na BlackFriday, adicionei esse relógio para acrescentar ao amigo secreto/presente de Natal"
     }
   ],
   "sobre": {
