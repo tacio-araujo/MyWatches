@@ -292,7 +292,7 @@ function fecharModalSuave(modalId) {
       if (labelBtn) {
         if (aba === 'relogios') labelBtn.innerText = "Adicionar Relógio";
         else if (aba === 'caixas') labelBtn.innerText = "Adicionar Caixa";
-        else if (aba === 'ex-colecao') labelBtn.innerText = "Adicionar ao Arquivo";
+        else if (aba === 'ex-colecao') labelBtn.innerText = (arquivoEstado.sub === 'presentes') ? "Adicionar presente" : "Adicionar ao Arquivo";
         else labelBtn.innerText = "Novo Item";
       }
 
@@ -315,7 +315,7 @@ function fecharModalSuave(modalId) {
       if (abaAtiva === 'caixas') {
         abrirModalCaixa();
       } else if (abaAtiva === 'ex-colecao') {
-        abrirModalExColecao();
+        if (arquivoEstado.sub === 'presentes') abrirModalPresenteDado(); else abrirModalExColecao();
       } else {
         if (abaAtiva !== 'relogios') alternarAba('relogios');
         abrirModalCadastro();
@@ -497,6 +497,7 @@ function fecharModalSuave(modalId) {
           relogios: json.relogios || [], 
           caixas: json.caixas || [],
           ex_colecao: json.ex_colecao || [],
+          presentes_dados: json.presentes_dados || [],
           sobre: json.sobre || null 
         }; 
       }
@@ -1585,7 +1586,8 @@ function fecharModalSuave(modalId) {
       ['modal-galeria', 'fecharModalGaleria'],
       ['modal-sobre', 'fecharModalEditarSobre'],
       ['modal-detalhes', 'fecharModalDetalhes'],
-      ['modal-ex-colecao', 'fecharModalExColecao']
+      ['modal-ex-colecao', 'fecharModalExColecao'],
+      ['modal-presente-dado', 'fecharModalPresenteDado']
     ];
     function modalEstaAberto(el) {
       return !!el && !el.classList.contains('hidden') && !el.classList.contains('modal-closed');
@@ -2472,6 +2474,7 @@ async function salvarCaixaLocal(e) {
           let prefixo = 'watch';
           if (item.isCaixa) prefixo = 'caixa';
           else if (item.isExColecao) prefixo = 'ex';
+          else if (item.isPresenteDado) prefixo = 'presente';
 
           const nomeArquivo = `images/${prefixo}-${Date.now()}-${nomeLimpo}.jpg`;
           const blobParaEnviar = item.blob || item.file;
@@ -2494,6 +2497,9 @@ async function salvarCaixaLocal(e) {
               const idxFoto = caixaAlvo.fotos.indexOf(item.tempUrl); 
               if (idxFoto !== -1) caixaAlvo.fotos[idxFoto] = githubUrl; 
             }
+          } else if (item.isPresenteDado) {
+            const pdAlvo = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(item.itemId));
+            if (pdAlvo && pdAlvo.foto === item.tempUrl) pdAlvo.foto = githubUrl;
           } else if (item.isExColecao) {
             const exAlvo = (bancoDados.ex_colecao || []).find(x => String(x.id) === String(item.itemId));
             if (exAlvo && exAlvo.foto === item.tempUrl) {
@@ -2972,6 +2978,8 @@ async function salvarSobre() {
     // ================= RENDERIZAR ARQUIVO / EX-COLEÇÃO =================
     // ================= RENDERIZAR ARQUIVO / EX-COLEÇÃO =================
     function renderizarExColecao() {
+      sincronizarSubAbasArquivo();
+      renderizarPresentesDados();
       const grid = document.getElementById('grid-ex-colecao');
       if (!grid) return;
 
@@ -3774,4 +3782,233 @@ function animarTituloSobre() {
       });
     });
   });
+}
+
+
+// ===== Arquivo: "Peças que tive" e "Presentes que dei" (presentes ficam fora da coleção) =====
+// Os presentes ficam em bancoDados.presentes_dados e não entram em totais, gráficos, filtros nem caixas.
+const arquivoEstado = { sub: 'pecas' };
+const pdEstado = { foto: '' };
+
+function escaparTexto(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function alternarSubAbaArquivo(qual) {
+  arquivoEstado.sub = (qual === 'presentes' && !modoVisitante) ? 'presentes' : 'pecas';
+  sincronizarSubAbasArquivo();
+  renderizarPresentesDados();
+}
+
+function sincronizarSubAbasArquivo() {
+  const botaoPecas = document.getElementById('arq-sub-pecas');
+  const botaoPresentes = document.getElementById('arq-sub-presentes');
+  const grid = document.getElementById('grid-ex-colecao');
+  const bloco = document.getElementById('bloco-presentes-dados');
+  if (modoVisitante) {
+    arquivoEstado.sub = 'pecas';
+    if (botaoPresentes) botaoPresentes.classList.add('hidden'); // privacidade: visitante não vê os presentes
+    if (bloco) bloco.classList.add('hidden');
+  }
+  if (botaoPecas) botaoPecas.classList.toggle('ativo', arquivoEstado.sub === 'pecas');
+  if (botaoPresentes) botaoPresentes.classList.toggle('ativo', arquivoEstado.sub === 'presentes');
+  if (grid) grid.classList.toggle('hidden', arquivoEstado.sub !== 'pecas');
+  if (bloco && !modoVisitante) bloco.classList.toggle('hidden', arquivoEstado.sub !== 'presentes');
+  animarContagem('arq-n-pecas', (bancoDados.ex_colecao || []).length, null, true, 800, true);
+  animarContagem('arq-n-presentes', (bancoDados.presentes_dados || []).length, null, true, 800, true);
+  const rotulo = document.getElementById('label-btn-adicionar');
+  if (rotulo && abaAtiva === 'ex-colecao') rotulo.innerText = arquivoEstado.sub === 'presentes' ? 'Adicionar presente' : 'Adicionar ao Arquivo';
+}
+
+function cardPresenteDado(p) {
+  const entregue = p.status === 'entregue';
+  const foto = miniatura(p.foto, 800) || 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+  const dataTxt = p.data ? formatarData(p.data) : '';
+  const statusPill = entregue
+    ? '<span class="absolute bottom-2.5 left-2.5 bg-emerald-400/95 text-slate-950 text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Entregue</span>'
+    : '<span class="absolute bottom-2.5 left-2.5 bg-amber-400/95 text-slate-950 text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1"><i data-lucide="package" class="w-3 h-3"></i> Para entregar</span>';
+  return `
+    <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between border border-slate-200/50 dark:border-[#132238]">
+      <div class="relative h-52 sm:h-56 bg-slate-900 overflow-hidden flex items-center justify-center group">
+        <img src="${foto}" loading="lazy" decoding="async" alt="${escaparTexto(p.modelo)}"
+             class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300"
+             data-action="abrirGaleriaPresenteDado" data-args='["${p.id}"]' role="button" tabindex="0"
+             onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+        ${p.ocasiao ? `<span class="absolute top-2.5 left-2.5 bg-rose-500/90 text-white text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1"><i data-lucide="gift" class="w-3 h-3"></i> ${escaparTexto(p.ocasiao)}</span>` : ''}
+        ${dataTxt ? `<span class="absolute top-2.5 right-2.5 bg-black/80 backdrop-blur border border-slate-700/60 px-2 py-0.5 rounded text-[10px] font-mono text-slate-300">${dataTxt}</span>` : ''}
+        ${statusPill}
+      </div>
+      <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-baseline">
+            <p class="text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400 font-bold">${escaparTexto(p.marca)}</p>
+            <span class="text-[10px] text-slate-400 font-mono">${escaparTexto(p.movimento || '')}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">${escaparTexto(p.modelo)}</h3>
+          <p class="text-xs text-sky-500 dark:text-sky-300 mt-1.5 flex items-center gap-1.5"><i data-lucide="user-round" class="w-3.5 h-3.5"></i> Para <b>${escaparTexto(p.para_quem)}</b></p>
+          ${p.valor ? `<p class="text-xs text-emerald-500 dark:text-emerald-400 mt-1 font-mono">${formatarMoeda(parseFloat(p.valor))}</p>` : ''}
+          ${p.notas ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed bg-slate-100/50 dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-200/40 dark:border-slate-800/80 italic">"${escaparTexto(p.notas)}"</p>` : ''}
+        </div>
+        <div class="mt-3 pt-2 border-t border-slate-200/80 dark:border-[#132238] flex items-center justify-between gap-2">
+          <button data-action="alternarStatusPresenteDado" data-args='["${p.id}"]' class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition ${entregue ? 'text-slate-400 hover:text-amber-300' : 'text-emerald-400 hover:bg-emerald-500/10'}">
+            <i data-lucide="${entregue ? 'undo-2' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
+            <span>${entregue ? 'Voltar para "a entregar"' : 'Marcar como entregue'}</span>
+          </button>
+          <button data-action="editarPresenteDado" data-args='["${p.id}"]' title="Editar presente" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition flex items-center gap-1 text-[11px]">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>Editar</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderizarPresentesDados() {
+  if (modoVisitante) return;
+  const grid = document.getElementById('grid-presentes-dados');
+  if (!grid) return;
+  const lista = [...(bancoDados.presentes_dados || [])].sort((a, b) => {
+    const pa = a.status === 'entregue' ? 1 : 0, pb = b.status === 'entregue' ? 1 : 0;
+    return pa - pb || String(b.data || '').localeCompare(String(a.data || '')) || String(b.id).localeCompare(String(a.id));
+  });
+  const pendentes = lista.filter(p => p.status !== 'entregue').length;
+  const investido = lista.reduce((soma, p) => soma + (parseFloat(p.valor) || 0), 0);
+  animarContagem('pd-resumo-total', lista.length, null, true, 800, true);
+  animarContagem('pd-resumo-pendentes', pendentes, null, true, 800, true);
+  animarContagem('pd-resumo-valor', investido, formatarMoeda, false, 900, true);
+  if (!lista.length) {
+    grid.innerHTML = `
+      <div class="col-span-full py-12 text-center text-slate-500">
+        <i data-lucide="gift" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+        <p>Nenhum presente cadastrado.</p>
+        <button data-action="abrirModalPresenteDado" class="mt-2 text-sky-400 hover:underline text-xs">Cadastrar o primeiro presente</button>
+      </div>`;
+  } else {
+    grid.innerHTML = lista.map(cardPresenteDado).join('');
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function abrirGaleriaPresenteDado(id) {
+  const item = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(id));
+  if (!item || !item.foto) return;
+  iniciarVisualizadorMidas([{ tipo: 'foto', url: item.foto, marca: item.marca || 'Presente', modelo: item.modelo || '', relogioId: null }], 0);
+}
+
+document.getElementById('pd-foto-file')?.addEventListener('change', async function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const dataUrl = await comprimirImagem(file);
+  pdEstado.foto = dataUrl;
+  const caixa = document.getElementById('pd-foto-preview-box');
+  const img = document.getElementById('pd-foto-preview');
+  if (caixa && img) { img.src = dataUrl; caixa.classList.remove('hidden'); caixa.classList.add('flex'); }
+});
+
+function abrirModalPresenteDado() {
+  document.getElementById('form-presente-dado').reset();
+  document.getElementById('edit-pd-id').value = '';
+  document.getElementById('modal-presente-dado-title').innerText = 'Novo presente';
+  const apagar = document.getElementById('btn-excluir-modal-pd');
+  if (apagar) { apagar.classList.add('hidden'); apagar.classList.remove('flex'); }
+  pdEstado.foto = '';
+  const caixa = document.getElementById('pd-foto-preview-box');
+  if (caixa) caixa.classList.add('hidden');
+  abrirModalSuave('modal-presente-dado');
+}
+
+function fecharModalPresenteDado() {
+  fecharModalSuave('modal-presente-dado');
+}
+
+function editarPresenteDado(id) {
+  const p = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  document.getElementById('modal-presente-dado-title').innerText = `Editar: ${p.marca} ${p.modelo}`;
+  document.getElementById('edit-pd-id').value = p.id;
+  document.getElementById('pd-marca').value = p.marca || '';
+  document.getElementById('pd-modelo').value = p.modelo || '';
+  document.getElementById('pd-movimento').value = p.movimento || '';
+  document.getElementById('pd-valor-pago').value = p.valor || '';
+  document.getElementById('pd-para').value = p.para_quem || '';
+  document.getElementById('pd-ocasiao').value = p.ocasiao || 'Natal';
+  document.getElementById('pd-data').value = p.data || '';
+  document.getElementById('pd-status').value = p.status === 'entregue' ? 'entregue' : 'a_entregar';
+  document.getElementById('pd-notas').value = p.notas || '';
+  const apagar = document.getElementById('btn-excluir-modal-pd');
+  if (apagar) { apagar.classList.remove('hidden'); apagar.classList.add('flex'); }
+  pdEstado.foto = p.foto || '';
+  const caixa = document.getElementById('pd-foto-preview-box');
+  const img = document.getElementById('pd-foto-preview');
+  if (p.foto && caixa && img) { img.src = p.foto; caixa.classList.remove('hidden'); caixa.classList.add('flex'); }
+  else if (caixa) caixa.classList.add('hidden');
+  abrirModalSuave('modal-presente-dado');
+}
+
+function excluirPresenteDadoModalAtual() {
+  const id = document.getElementById('edit-pd-id').value;
+  if (!id) return;
+  fecharModalPresenteDado();
+  removerPresenteDado(id);
+}
+
+async function salvarPresenteDadoLocal(e) {
+  e.preventDefault();
+  const editId = document.getElementById('edit-pd-id').value;
+  const alvoId = editId || `pd-${Date.now()}`;
+  const fotoFinal = pdEstado.foto;
+  if (editId) {
+    const antigo = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(editId));
+    if (antigo && antigo.foto && antigo.foto !== fotoFinal && !antigo.foto.startsWith('data:')) pendingChanges.fotosParaExcluir.push(antigo.foto);
+  }
+  if (fotoFinal && fotoFinal.startsWith('data:') && !pendingChanges.fotosParaEnviar.some(f => f.tempUrl === fotoFinal)) {
+    pendingChanges.fotosParaEnviar.push({ blob: dataUrlToBlob(fotoFinal), nomeOriginal: `pd_${Date.now()}.jpg`, itemId: alvoId, isPresenteDado: true, tempUrl: fotoFinal });
+  }
+  const valorNumero = parseFloat(String(document.getElementById('pd-valor-pago').value).replace(',', '.'));
+  const item = {
+    id: alvoId,
+    marca: document.getElementById('pd-marca').value.trim(),
+    modelo: document.getElementById('pd-modelo').value.trim(),
+    movimento: document.getElementById('pd-movimento').value.trim(),
+    para_quem: document.getElementById('pd-para').value.trim(),
+    ocasiao: document.getElementById('pd-ocasiao').value,
+    data: document.getElementById('pd-data').value,
+    valor: (isFinite(valorNumero) && valorNumero > 0) ? valorNumero : undefined,
+    status: document.getElementById('pd-status').value,
+    foto: fotoFinal,
+    notas: document.getElementById('pd-notas').value.trim()
+  };
+  if (!bancoDados.presentes_dados) bancoDados.presentes_dados = [];
+  if (editId) {
+    const idx = bancoDados.presentes_dados.findIndex(x => String(x.id) === String(editId));
+    if (idx !== -1) bancoDados.presentes_dados[idx] = item;
+  } else {
+    bancoDados.presentes_dados.push(item);
+  }
+  fecharModalPresenteDado();
+  atualizarStatusPendencias(true);
+  renderizarTudo();
+  salvarEstadoLocalIndexedDB();
+}
+
+function alternarStatusPresenteDado(id) {
+  const p = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(id));
+  if (!p) return;
+  p.status = p.status === 'entregue' ? 'a_entregar' : 'entregue';
+  atualizarStatusPendencias(true);
+  renderizarTudo();
+  salvarEstadoLocalIndexedDB();
+}
+
+function removerPresenteDado(id) {
+  if (!bancoDados.presentes_dados) return;
+  const idx = bancoDados.presentes_dados.findIndex(x => String(x.id) === String(id));
+  if (idx === -1) return;
+  const p = bancoDados.presentes_dados[idx];
+  if (!confirm(`Remover o presente "${p.modelo}" para ${p.para_quem}?`)) return;
+  pendingChanges.fotosParaEnviar = pendingChanges.fotosParaEnviar.filter(f => f.itemId !== id);
+  if (p.foto && !p.foto.startsWith('data:') && !p.foto.startsWith('blob:')) pendingChanges.fotosParaExcluir.push(p.foto);
+  bancoDados.presentes_dados.splice(idx, 1);
+  atualizarStatusPendencias(true);
+  renderizarTudo();
+  salvarEstadoLocalIndexedDB();
 }
