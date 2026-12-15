@@ -1078,6 +1078,7 @@ function fecharModalSuave(modalId) {
         },
         plugins: [rotuloValorBarras],
         options: {
+          animation: { duration: 1400, easing: 'easeOutQuart' },
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
@@ -1121,6 +1122,7 @@ function fecharModalSuave(modalId) {
         },
         plugins: [centerCutoutPlugin],
         options: {
+          animation: { duration: 1400, easing: 'easeOutQuart' },
           responsive: true,
           maintainAspectRatio: false,
           cutout: '80%',
@@ -1171,6 +1173,7 @@ function fecharModalSuave(modalId) {
           }]
         },
         options: {
+          animation: { duration: 1400, easing: 'easeOutQuart' },
           responsive: true,
           maintainAspectRatio: false,
           scales: {
@@ -1267,6 +1270,7 @@ function fecharModalSuave(modalId) {
             }]
         },
         options: {
+            animation: { duration: 1400, easing: 'easeOutQuart' },
             responsive: true,
             maintainAspectRatio: false,
             scales: {
@@ -3373,46 +3377,51 @@ function formatarMoeda(n) {
 
 // id: elemento | valorFinal: número | formatar: monta o texto (ou null) | inteiro: true para contagens
 // duracao: em ms | acumular: true = parte do último valor mostrado, em vez de zero
-function animarContagem(id, valorFinal, formatar, inteiro = false, duracao = 1000, acumular = false) {
+function animarContagem(id, valorFinal, formatar, inteiro = false, duracao = 1500, acumular = false) {
   const el = document.getElementById(id);
   if (!el) return;
   const fmt = formatar || String;
-  animarContagem._raf = animarContagem._raf || {};
+  animarContagem._ativos = animarContagem._ativos || new Map();
   animarContagem._ultimo = animarContagem._ultimo || {};
-  cancelAnimationFrame(animarContagem._raf[id]);
   el.classList.add('tabular-nums');
   const alvo = isFinite(valorFinal) ? valorFinal : 0;
   const origem = acumular ? (animarContagem._ultimo[id] || 0) : 0;
   animarContagem._ultimo[id] = alvo;
   const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduzirMovimento || alvo === origem) {
+    animarContagem._ativos.delete(id);
     el.innerText = fmt(alvo);
     return;
   }
-  const inicio = performance.now();
-  const passo = (agora) => {
-    const t = Math.min(1, (agora - inicio) / duracao);
-    const suave = 1 - Math.pow(1 - t, 3); // começa rápido e desacelera no final
-    const atual = origem + (alvo - origem) * suave;
-    el.innerText = fmt(t < 1 ? (inteiro ? Math.round(atual) : atual) : alvo);
-    if (t < 1) animarContagem._raf[id] = requestAnimationFrame(passo);
-  };
-  el.innerText = fmt(origem);
-  animarContagem._raf[id] = requestAnimationFrame(passo);
+  // Um único requestAnimationFrame cuida de todos os contadores da tela:
+  // menos trabalho por quadro = animação lisa no celular.
+  animarContagem._ativos.set(id, { el, fmt, inteiro, origem, alvo, duracao, inicio: performance.now(), ultimoTexto: null });
+  if (!animarContagem._rodando) {
+    animarContagem._rodando = true;
+    const passoGeral = (agora) => {
+      animarContagem._ativos.forEach((a, chave) => {
+        const t = Math.min(1, (agora - a.inicio) / a.duracao);
+        const suave = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // acelera e desacelera
+        const atual = a.origem + (a.alvo - a.origem) * suave;
+        // Durante a contagem, moeda anda em reais inteiros; os centavos entram no fim.
+        const texto = a.fmt(t < 1 ? Math.round(atual) : a.alvo);
+        if (texto !== a.ultimoTexto) { a.ultimoTexto = texto; a.el.innerText = texto; }
+        if (t >= 1) animarContagem._ativos.delete(chave);
+      });
+      if (animarContagem._ativos.size) requestAnimationFrame(passoGeral);
+      else animarContagem._rodando = false;
+    };
+    requestAnimationFrame(passoGeral);
+  }
 }
 
-// Progresso (0 a 1) da contagem dentro dos gráficos, acompanhando a animação do Chart.js
-function progressoContagemGrafico(chart, duracao = 1000) {
+// Progresso (0 a 1) da contagem dentro dos gráficos. Sem forçar redesenho:
+// quem chama é a própria animação do Chart.js, no mesmo ritmo das barras.
+function progressoContagemGrafico(chart, duracao = 1400) {
   if (chart._t0 === undefined) chart._t0 = performance.now();
   const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t = reduzirMovimento ? 1 : Math.min(1, (performance.now() - chart._t0) / duracao);
-  if (t < 1 && !chart._rafContagem) {
-    chart._rafContagem = requestAnimationFrame(() => {
-      chart._rafContagem = null;
-      if (chart.canvas && chart.ctx) chart.draw();
-    });
-  }
-  return 1 - Math.pow(1 - t, 3);
+  return 1 - Math.pow(1 - t, 4);
 }
 
 // Recomeça do zero os contadores das abas e dos filtros (chamada quando a tela de abertura some)
@@ -3873,6 +3882,29 @@ setInterval(() => { if (!document.hidden) reavaliarRotacaoCards(); }, 2000); // 
 // Baixa a fonte caligráfica em segundo plano para a primeira escrita não piscar
 if (document.fonts && document.fonts.load) document.fonts.load("1em 'Pinyon Script'").catch(() => {});
 
+// Título da carta sempre em uma linha: a fonte cresce em telas largas
+// e encolhe no celular até caber inteiro, com espaço para a pena.
+function ajustarTituloSobreUmaLinha(titulo) {
+  const texto = titulo.querySelector('.titulo-texto');
+  const pai = titulo.parentElement;
+  if (!texto || !pai) return;
+  const disponivel = pai.clientWidth - 40; // reserva o espaço da pena
+  let tamanho = Math.min(48, Math.max(20, pai.clientWidth * 0.115));
+  titulo.style.fontSize = tamanho + 'px';
+  while (texto.scrollWidth > disponivel && tamanho > 15) {
+    tamanho -= 1;
+    titulo.style.fontSize = tamanho + 'px';
+  }
+}
+let tituloSobreResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(tituloSobreResizeTimer);
+  tituloSobreResizeTimer = setTimeout(() => {
+    const titulo = document.getElementById('sobre-titulo-view');
+    if (titulo && titulo.offsetParent !== null) ajustarTituloSobreUmaLinha(titulo);
+  }, 150);
+});
+
 function animarTituloSobre() {
   const titulo = document.getElementById('sobre-titulo-view');
   const floreio = document.querySelector('#view-sobre .floreio-titulo');
@@ -3886,8 +3918,7 @@ function animarTituloSobre() {
   const limite = new Promise(r => setTimeout(r, 1200));
   Promise.race([fonte, limite]).then(() => {
     requestAnimationFrame(() => {
-      const tamanho = parseFloat(getComputedStyle(titulo).fontSize) || 32;
-      titulo.classList.toggle('sem-pena', titulo.offsetHeight > tamanho * 2.1); // título em 2 linhas: sem pena
+      ajustarTituloSobreUmaLinha(titulo);
       itens.forEach(el => {
         el.classList.remove('preparando');
         void el.offsetWidth;
