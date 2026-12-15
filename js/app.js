@@ -11,16 +11,83 @@ let bancoDados = { relogios: [], caixas: [], ex_colecao: [], sobre: null };
     let deferredPrompt = null;
     let debounceSearchTimer = null;
     let filtroPillAtivo = 'todos';
-// --- CONTROLE DE MODO VISITANTE (COMPARTILHAMENTO) ---
+// --- CONTROLE DE MODO VISITANTE ---
+// Visitante = link compartilhado (?share) OU aparelho sem o token do dono salvo.
+// Assim, quem abre o endereço público vê só a vitrine; o dono desbloqueia a
+// edição salvando o token nas configurações deste aparelho.
 const urlParams = new URLSearchParams(window.location.search);
-const modoVisitante = urlParams.has('share');
-  function copiarLinkCompartilhamento() {
+const linkCompartilhado = urlParams.has('share');
+const temAcessoDono = !!(localStorage.getItem('gh_token') || '').trim();
+const modoVisitante = linkCompartilhado || !temAcessoDono;
+
+let _toastTimer = null;
+function mostrarToast(mensagem) {
+  const toast = document.getElementById('toast');
+  if (!toast) { alert(mensagem); return; }
+  toast.textContent = mensagem;
+  toast.classList.add('toast-visivel');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => toast.classList.remove('toast-visivel'), 3200);
+}
+
+async function copiarLinkCompartilhamento() {
   const urlLimpa = `${window.location.origin}${window.location.pathname}?share=true`;
-  navigator.clipboard.writeText(urlLimpa).then(() => {
-    alert("Link copiado! Quem abrir por esse link verá seu acervo em modo vitrine (sem botões de edição ou valores pagos).");
-  }).catch(() => {
-    prompt("Copie o link abaixo para compartilhar:", urlLimpa);
-  });
+  const texto = 'Minha coleção de relógios no MyWatches (modo vitrine, sem valores):';
+  // No celular, abre a folha de compartilhamento do sistema quando existe
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'MyWatches', text: texto, url: urlLimpa });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // usuário desistiu: sem aviso
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(urlLimpa);
+    mostrarToast('Link da vitrine copiado. Quem abrir não vê edição nem valores.');
+    return;
+  } catch (e) { /* segue para o plano B */ }
+  try {
+    const campo = document.createElement('textarea');
+    campo.value = urlLimpa;
+    campo.setAttribute('readonly', '');
+    campo.style.position = 'fixed';
+    campo.style.opacity = '0';
+    document.body.appendChild(campo);
+    campo.select();
+    const copiou = document.execCommand('copy');
+    campo.remove();
+    if (copiou) {
+      mostrarToast('Link da vitrine copiado. Quem abrir não vê edição nem valores.');
+      return;
+    }
+  } catch (e) { /* segue para o plano C */ }
+  prompt('Copie o link abaixo para compartilhar:', urlLimpa);
+}
+
+// Aplica as travas visuais do visitante. As travas de função ficam em cada
+// ação de edição (defesa em profundidade), e o CSS esconde o restante.
+function aplicarModoVisitante() {
+  document.body.classList.toggle('modo-visitante', modoVisitante);
+  if (!modoVisitante) return;
+  document.getElementById('btn-sync-all')?.classList.add('hidden');
+  document.getElementById('btn-adicionar-principal')?.classList.add('hidden');
+  const btnConfig = document.getElementById('btn-configuracoes');
+  if (linkCompartilhado) {
+    // Link de vitrine: nem configurações, nem compartilhar de novo
+    btnConfig?.classList.add('hidden');
+    document.getElementById('btn-compartilhar-acervo')?.classList.add('hidden');
+  } else if (btnConfig) {
+    // Aparelho sem token: a engrenagem é a porta de entrada do dono
+    btnConfig.setAttribute('aria-label', 'Acesso do dono');
+    btnConfig.title = 'Acesso do dono (salvar token para editar)';
+  }
+  // Ordenar por valor entregaria a faixa de preços: fora para visitante
+  const selectOrdem = document.getElementById('sort-select');
+  if (selectOrdem) {
+    selectOrdem.querySelectorAll('option[value="valor_desc"], option[value="valor_asc"]').forEach(o => o.remove());
+    if (selectOrdem.value === 'valor_desc' || selectOrdem.value === 'valor_asc') selectOrdem.value = 'data_desc';
+  }
 }
     // INDEXEDDB PARA PERSISTÊNCIA OFFLINE/DRAFTS
     const DB_NAME = 'MyWatchesDB';
@@ -80,6 +147,8 @@ function abrirModalSuave(modalId) {
   _focoAntesDoModal[modalId] = document.activeElement;
   el.classList.remove('hidden');
   el.classList.remove('modal-closed');
+  el.scrollTop = 0;
+  el.querySelectorAll('.modal-dialog, .overflow-y-auto').forEach(n => { n.scrollTop = 0; });
   if (window.lucide) lucide.createIcons();
   const dlg = el.querySelector('[role="dialog"]') || el;
   if (!dlg.hasAttribute('tabindex')) dlg.setAttribute('tabindex', '-1');
@@ -99,6 +168,26 @@ function fecharModalSuave(modalId) {
   delete _focoAntesDoModal[modalId];
   if (anterior && anterior.focus && document.contains(anterior)) anterior.focus({ preventScroll: true });
 }
+
+    // Carrega uma biblioteca externa só quando ela é realmente necessária
+    const _scriptsCarregados = {};
+    function carregarScriptUmaVez(src, nomeGlobal) {
+      if (window[nomeGlobal]) return Promise.resolve(true);
+      if (_scriptsCarregados[src]) return _scriptsCarregados[src];
+      _scriptsCarregados[src] = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve(!!window[nomeGlobal]);
+        script.onerror = () => { delete _scriptsCarregados[src]; resolve(false); };
+        document.head.appendChild(script);
+      });
+      return _scriptsCarregados[src];
+    }
+    const garantirChartJs = () => carregarScriptUmaVez(
+      'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js', 'Chart');
+    const garantirHeic2Any = () => carregarScriptUmaVez(
+      'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js', 'heic2any');
 
     const CONFIG = { 
       user: localStorage.getItem('gh_user') || 'tacio-araujo', 
@@ -123,7 +212,11 @@ function fecharModalSuave(modalId) {
       localStorage.setItem('groq_key', CONFIG.groqKey);
       
       fecharModalConfig();
-      alert("Credenciais salvas com sucesso!");
+      const virouDono = !!CONFIG.token && modoVisitante && !linkCompartilhado;
+      alert(virouDono
+        ? "Credenciais salvas! Este aparelho agora está em modo dono, com edição liberada."
+        : "Credenciais salvas com sucesso!");
+      if (virouDono) window.location.reload();
     }
 
     function abrirModalConfig() {
@@ -299,7 +392,7 @@ function fecharModalSuave(modalId) {
       // Oculta o botão adicionar em abas que não têm criação rápida
       // Se estiver em Geral ou Sobre, oculta o botão de adicionar para a tela ficar limpa
       if (containerBtnAdicionar) {
-        containerBtnAdicionar.classList.toggle('hidden', aba === 'geral' || aba === 'sobre');
+        containerBtnAdicionar.classList.toggle('hidden', modoVisitante || aba === 'geral' || aba === 'sobre' || aba === 'galeria');
       }
 
       // Execuções específicas de cada aba
@@ -312,6 +405,7 @@ function fecharModalSuave(modalId) {
     }
 
     function acaoBotaoAdicionar() {
+      if (modoVisitante) return;
       if (abaAtiva === 'caixas') {
         abrirModalCaixa();
       } else if (abaAtiva === 'ex-colecao') {
@@ -324,7 +418,7 @@ function fecharModalSuave(modalId) {
 
   async function carregarDados() {
       const tempoInicioCarregamento = Date.now();
-      await splashStatus('Verificando dados do dispositivo ...', 10);
+      await splashStatus('Abrindo sua coleção ...', 10);
       const { bancoLocal, pendenciasLocais } = await restaurarEstadoLocalIndexedDB();
       if (pendenciasLocais && pendenciasLocais.temPendencia && bancoLocal) {
         await splashStatus('Recuperando alterações pendentes ...', 40);
@@ -334,7 +428,7 @@ function fecharModalSuave(modalId) {
       } else {
         try {
           await splashStatus('Lendo a coleção ...', 25);
-          const resLocal = await fetch(`relogios.json?t=${Date.now()}`);
+          const resLocal = await fetch('relogios.json', { cache: 'no-cache' });
           if (!resLocal.ok) throw new Error(`relogios.json não abriu (HTTP ${resLocal.status})`);
           const json = await resLocal.json();
           await splashStatus(`Organizando ${(Array.isArray(json) ? json : (json.relogios || [])).length} relógios ...`, 45);
@@ -364,32 +458,7 @@ function fecharModalSuave(modalId) {
       renderizarTudo();
       alternarAba('relogios');
       
-      // PASSO 3: TRAVAS DO MODO VISITANTE (?share=true)
-      if (modoVisitante) {
-        // 1. Oculta botões de gestão no topo
-        document.getElementById('btn-sync-all')?.classList.add('hidden');
-        document.getElementById('btn-compartilhar-acervo')?.classList.add('hidden');
-        document.querySelector('[data-action="abrirModalConfig"]')?.classList.add('hidden');
-        document.querySelector('[data-action="acaoBotaoAdicionar"]')?.classList.add('hidden');
-
-        // 2. Injeta CSS para sumir botões de editar nos cards e valores no Dashboard
-  const styleVisitante = document.createElement('style');
-  styleVisitante.innerHTML = `
-    button[data-action="editarRelogio"],
-    button[data-action="editarCaixa"],
-    button[data-action="abrirModalCaixa"],
-    button[data-action="abrirModalCadastro"],
-    #metric-valor-total-acervo,
-    #metric-valor-comprados,
-    #metric-valor-presentes,
-    #metric-preco-medio-real,
-    #chartValores,
-    .valor-sigiloso {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(styleVisitante);
-}
+      aplicarModoVisitante();
 
       await finalizarSplash();
 
@@ -406,10 +475,12 @@ function fecharModalSuave(modalId) {
     } // <-- Fecha carregarDados aqui
 
     function abrirModalCaixa() {
+      if (modoVisitante) return;
 
       document.getElementById('form-caixa').reset();
       document.getElementById('edit-caixa-id').value = '';
       document.getElementById('modal-caixa-title').innerText = "Cadastrar Caixa";
+      document.getElementById('btn-salvar-caixa').innerText = "Salvar Nova Caixa";
       const btnDel = document.getElementById('btn-excluir-modal-caixa');
       if (btnDel) {
         btnDel.classList.add('hidden');
@@ -422,6 +493,7 @@ function fecharModalSuave(modalId) {
     function fecharModalCaixa() { fecharModalSuave('modal-caixa'); }
 
     function editarCaixa(id) {
+      if (modoVisitante) return;
       const c = bancoDados.caixas.find(item => item.id === id);
       if (!c) return;
       
@@ -429,6 +501,7 @@ function fecharModalSuave(modalId) {
       if (fileInp) fileInp.value = '';
 
       document.getElementById('modal-caixa-title').innerText = `Editar Caixa: ${c.nome}`;
+      document.getElementById('btn-salvar-caixa').innerText = "Salvar Alterações";
       document.getElementById('edit-caixa-id').value = c.id;
 
       const btnDel = document.getElementById('btn-excluir-modal-caixa');
@@ -448,6 +521,7 @@ function fecharModalSuave(modalId) {
     }
 
     function excluirCaixaModalAtual() {
+      if (modoVisitante) return;
       const id = document.getElementById('edit-caixa-id').value;
       if (!id) return;
       fecharModalCaixa();
@@ -458,8 +532,8 @@ function fecharModalSuave(modalId) {
       if (!c) return;
       document.getElementById('detalhe-marca').innerText = 'Estojo / Caixa';
       document.getElementById('detalhe-modelo').innerText = c.nome;
-      document.getElementById('detalhe-foto').src = (c.fotos && c.fotos[0]) ? c.fotos[0] : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
-      document.getElementById('btn-ver-todas-fotos').onclick = () => { fecharModalDetalhes(); abrirGaleriaCaixa(c.id); };
+      document.getElementById('detalhe-foto').src = (c.fotos && c.fotos[0]) ? miniatura(c.fotos[0], 800) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+      document.getElementById('btn-ver-todas-fotos').onclick = () => { fecharModalDetalhes(); abrirGaleriaCaixa(c.id, { tipo: 'caixa', id: c.id }); };
       const grid = document.getElementById('detalhes-grid');
       const campos = [
         { label: 'Capacidade Total', valor: `${c.capacidade || 0} slots`, destaque: true },
@@ -580,7 +654,7 @@ function fecharModalSuave(modalId) {
       currentIdx += direcao;
       if (currentIdx < 0) currentIdx = r.fotos.length - 1;
       if (currentIdx >= r.fotos.length) currentIdx = 0;
-      imgEl.src = miniatura(r.fotos[currentIdx], 800); 
+      imgEl.src = miniatura(r.fotos[currentIdx], { 'grid-1': 800, 'grid-2': 480, 'grid-3': 320, 'list': 240 }[modoVisualizacao] || 800); 
       imgEl.dataset.idx = currentIdx;
       if (counterEl) counterEl.innerText = `${currentIdx + 1}/${r.fotos.length}`;
     }
@@ -614,15 +688,18 @@ function fecharModalSuave(modalId) {
 
       setTimeout(aplicarAneisSelos, 0);
       setTimeout(reavaliarRotacaoCards, 50);
-      grid.innerHTML = lista.map((r) => {
+      const larguraFoto = { 'grid-1': 800, 'grid-2': 480, 'grid-3': 320, 'list': 240 }[modoVisualizacao] || 800;
+      grid.innerHTML = lista.map((r, indice) => {
         const fotosQtd = r.fotos ? r.fotos.length : 0;
-        const fotoPrincipal = fotosQtd > 0 ? miniatura(r.fotos[0], 800) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+        const fotoPrincipal = fotosQtd > 0 ? miniatura(r.fotos[0], larguraFoto) : 'https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto';
+        const prioridadeFoto = (indice === 0 && modoVisualizacao === 'grid-1')
+          ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
 
         if (modoVisualizacao === 'grid-1') {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-60 sm:h-64 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" ${prioridadeFoto} decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 ${renderTriRatingBadge(r)}
                 ${renderSelos(r, 'completo')}
                 ${r.tipo ? `<span class="absolute bottom-2.5 left-2.5 bg-black/75 border border-slate-700/60 text-slate-300 text-[10px] px-2 py-0.5 rounded tracking-wide z-10">${r.tipo}</span>` : ''}
@@ -659,7 +736,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl overflow-hidden flex flex-col justify-between">
               <div class="relative h-36 sm:h-44 overflow-hidden bg-slate-900 flex items-center justify-center group">
-                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img id="card-img-${r.id}" data-idx="0" src="${fotoPrincipal}" ${prioridadeFoto} decoding="async" alt="${r.modelo}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-300" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1.5 right-1.5">${renderTriRatingBadge(r, true)}</div>
                 ${renderSelos(r, 'icone')}
                 ${fotosQtd > 1 ? `
@@ -691,7 +768,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-lg overflow-hidden flex flex-col justify-between">
               <div class="relative h-24 sm:h-32 overflow-hidden bg-slate-900 cursor-pointer group" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos">
-                <img src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoPrincipal}" ${prioridadeFoto} decoding="async" alt="${r.modelo}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="absolute top-1 right-1">${renderTriRatingBadge(r, true)}</div>
                 ${renderSelos(r, 'mini')}
               </div>
@@ -716,7 +793,7 @@ function fecharModalSuave(modalId) {
           return `
             <div class="card-navy rounded-xl p-2 sm:p-2.5 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${fotoPrincipal}" loading="lazy" decoding="async" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
+                <img src="${fotoPrincipal}" ${prioridadeFoto} decoding="async" alt="${r.modelo}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg object-cover bg-slate-900 flex-shrink-0 cursor-pointer hover:opacity-90 transition" data-action="abrirGaleriaRelogio" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Fotos" onerror="this.src='https://placehold.co/600x600/0a1322/38bdf8?text=Sem+Foto'">
                 <div class="min-w-0 cursor-pointer group/title" data-action="abrirDetalhes" data-args='["${r.id}"]' role="button" tabindex="0" title="Ver Ficha Técnica">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-bold truncate group-hover/title:text-sky-300 transition">${r.marca}</span>
@@ -885,7 +962,7 @@ function fecharModalSuave(modalId) {
       lucide.createIcons();
     }
 
-    function carregarDashboardGeral() {
+    async function carregarDashboardGeral() {
       const relogios = bancoDados.relogios, caixas = bancoDados.caixas;
       const isDark = document.documentElement.classList.contains('dark');
       const textColor = isDark ? '#94a3b8' : '#475569';
@@ -934,6 +1011,9 @@ function fecharModalSuave(modalId) {
           animarContagem('metric-slots-livres', slotsLivres, (n) => `${n} slot(s) livre(s)`, true);
         }
       }
+
+      // Gráficos só depois que o Chart.js chega (não pesa a abertura do app)
+      if (!(await garantirChartJs())) return;
 
       // Plugin Reutilizável de Totalizador Central para Gráficos Doughnut
       const centerCutoutPlugin = {
@@ -1069,7 +1149,8 @@ function fecharModalSuave(modalId) {
       Object.keys(contagemMovimentos).forEach(k => { if (contagemMovimentos[k] === 0) delete contagemMovimentos[k]; });
       renderizarMecanismos(contagemMovimentos, totalPecas);
 
-      // 4. Gráfico Maiores Valores
+      // 4. Gráfico Maiores Valores (nunca para visitante)
+      if (!modoVisitante) {
       const pecasOrdenadasValor = [...relogios].filter(r => (parseFloat(r.valor) || 0) > 0).sort((a, b) => (b.valor || 0) - (a.valor || 0)).slice(0, 7);
       const coresValores = pecasOrdenadasValor.map(r => r.tipo_aquisicao === 'presente' ? 'rgba(197, 160, 89, 0.85)' : 'rgba(56, 189, 248, 0.85)');
       const bordasValores = pecasOrdenadasValor.map(r => r.tipo_aquisicao === 'presente' ? '#c5a059' : '#38bdf8');
@@ -1116,6 +1197,7 @@ function fecharModalSuave(modalId) {
           }
         }
       });
+      }
   // 5. Salva em cache e renderiza Linha do Tempo (com suporte a Mês / Ano)
       cacheRelogiosDashboard = relogios;
       renderizarGraficoTimeline();
@@ -1145,7 +1227,8 @@ function fecharModalSuave(modalId) {
 }
 
 // Renderiza o gráfico conforme o modo ativo
-    function renderizarGraficoTimeline() {
+    async function renderizarGraficoTimeline() {
+    if (!(await garantirChartJs())) return;
     const ctxTimeline = document.getElementById('chartTimeline')?.getContext('2d');
     if (!ctxTimeline) return;
     const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -1266,7 +1349,7 @@ function fecharModalSuave(modalId) {
       return midias;
     }
 
-    function abrirGaleriaRelogio(id, urlFotoEspecifica = null) {
+    function abrirGaleriaRelogio(id, urlFotoEspecifica = null, retorno = null) {
       const r = bancoDados.relogios.find(item => item.id === id);
       if (!r || ((!r.fotos || r.fotos.length === 0) && !r.video)) {
         return alert("Nenhuma foto ou vídeo disponível para esta peça.");
@@ -1285,10 +1368,10 @@ function fecharModalSuave(modalId) {
         const achou = lista.findIndex(m => m.url === urlFotoEspecifica);
         if (achou !== -1) idxInicial = achou;
       }
-      iniciarVisualizadorMidas(lista, idxInicial);
+      iniciarVisualizadorMidas(lista, idxInicial, retorno);
     }
 
-    function abrirGaleriaCaixa(id) {
+    function abrirGaleriaCaixa(id, retorno = null) {
       const c = bancoDados.caixas.find(item => item.id === id);
       if (!c || !c.fotos || c.fotos.length === 0) return alert("Nenhuma foto cadastrada.");
       const lista = c.fotos.map(url => ({
@@ -1298,11 +1381,13 @@ function fecharModalSuave(modalId) {
         modelo: c.nome,
         relogioId: null
       }));
-      iniciarVisualizadorMidas(lista, 0);
+      iniciarVisualizadorMidas(lista, 0, retorno);
     }
 
-    function iniciarVisualizadorMidas(listaMidias, indexInicial = 0) {
+    let retornoVisualizador = null; // ficha para onde voltar ao fechar o zoom
+    function iniciarVisualizadorMidas(listaMidias, indexInicial = 0, retorno = null) {
       if (!listaMidias || listaMidias.length === 0) return;
+      retornoVisualizador = retorno;
       midiasGaleriaModal = listaMidias;
       indiceGaleriaModal = Math.max(0, Math.min(indexInicial, midiasGaleriaModal.length - 1));
       zoomAtivoManual = false;
@@ -1340,13 +1425,18 @@ function fecharModalSuave(modalId) {
         reiniciarFadeGaleria(imgZoom);
       }
       document.getElementById('galeria-contador-fotos').innerText = `${indiceGaleriaModal + 1}/${midiasGaleriaModal.length}`;
+      const variasMidias = midiasGaleriaModal.length > 1;
+      document.getElementById('galeria-btn-anterior')?.classList.toggle('hidden', !variasMidias);
+      document.getElementById('galeria-btn-proxima')?.classList.toggle('hidden', !variasMidias);
+      document.getElementById('galeria-btn-slideshow')?.classList.toggle('hidden', !variasMidias);
+      document.getElementById('galeria-contador-fotos')?.classList.toggle('hidden', !variasMidias);
       sincronizarSlideshowGaleria();
       const thumbs = document.getElementById('galeria-thumbs');
       if (thumbs) {
         thumbs.innerHTML = midiasGaleriaModal.map((m, i) => `
           <div data-action="pularParaMidiaGaleria" data-args='[${i}]' role="button" tabindex="0" aria-label="Ir para a mídia ${i + 1}" class="relative flex-shrink-0 cursor-pointer rounded-lg overflow-hidden border-2 ${i === indiceGaleriaModal ? 'border-sky-500 ring-2 ring-sky-500/40' : 'border-slate-800 opacity-60 hover:opacity-100'} w-12 h-12 bg-black">
             ${m.tipo === 'video' ? `
-              <video src="${m.url}" class="w-full h-full object-cover"></video>
+              <video src="${m.url}" preload="none" playsinline class="w-full h-full object-cover"></video>
               <div class="absolute inset-0 flex items-center justify-center bg-black/40"><i data-lucide="play" class="w-3.5 h-3.5 text-white"></i></div>
             ` : `
               <img src="${miniatura(m.url, 160)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
@@ -1376,6 +1466,7 @@ function fecharModalSuave(modalId) {
     function abrirFichaDaMidiaAtual() {
       const item = midiasGaleriaModal[indiceGaleriaModal];
       if (!item || !item.relogioId) return;
+      retornoVisualizador = null; // a ficha abre logo abaixo; sem retorno duplicado
       fecharModalGaleria();
       abrirDetalhes(item.relogioId);
     }
@@ -1407,6 +1498,10 @@ function fecharModalSuave(modalId) {
       }
       desativarZoom();
       fecharModalSuave('modal-galeria');
+      const retorno = retornoVisualizador;
+      retornoVisualizador = null;
+      if (retorno && retorno.tipo === 'relogio') abrirDetalhes(retorno.id);
+      else if (retorno && retorno.tipo === 'caixa') abrirDetalhesCaixa(retorno.id);
     }
 
     // Renderiza o grid da aba Galeria
@@ -1442,16 +1537,17 @@ function fecharModalSuave(modalId) {
         animarContagem('badge-gal-fotos', totalFotos, (n) => `(${n})`, true, 800, true);
         animarContagem('badge-gal-videos', totalVideos, (n) => `(${n})`, true, 800, true);
       const midias = obterMidiasGaleriaFiltradas();
-      animarContagem('galeria-contador', midias.length, (n) => `${n} mídias`, true, 800, true);
+      animarContagem('galeria-contador', midias.length, (n) => n === 1 ? '1 mídia' : `${n} mídias`, true, 800, true);
         if (midias.length === 0) {
         grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500 text-xs">Nenhuma mídia encontrada com o filtro selecionado.</div>`;
         return;
       }
+      const larguraMiniatura = { sm: 240, md: 400, lg: 640 }[galeriaGridSize] || 400;
       grid.innerHTML = midias.map((m, idx) => {
         if (m.tipo === 'foto') {
           return `
             <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
-              <img src="${miniatura(m.url, 480)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <img src="${miniatura(m.url, larguraMiniatura)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2">
                 <p class="text-[10px] text-white font-medium truncate">${m.marca} ${m.modelo}</p>
                 <span class="text-[8px] text-sky-400 font-semibold uppercase">Foto</span>
@@ -1460,7 +1556,7 @@ function fecharModalSuave(modalId) {
         } else {
           return `
             <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer bg-black" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
-              <video src="${m.url}" class="w-full h-full object-cover opacity-75"></video>
+              <video src="${m.url}" preload="none" playsinline class="w-full h-full object-cover opacity-75"></video>
               <div class="absolute inset-0 flex items-center justify-center">
                 <i data-lucide="play-circle" class="w-9 h-9 text-white/90 group-hover:scale-110 transition drop-shadow-lg"></i>
               </div>
@@ -1628,8 +1724,8 @@ function fecharModalSuave(modalId) {
       const v = Math.max(1, Math.min(5, parseInt(r.valor_rating) || 5));
       document.getElementById('detalhe-marca').innerText = r.marca;
       document.getElementById('detalhe-modelo').innerText = r.modelo;
-      document.getElementById('detalhe-foto').src = r.fotos[0] || '';
-      document.getElementById('btn-ver-todas-fotos').onclick = () => { fecharModalDetalhes(); abrirGaleriaRelogio(r.id); };
+      document.getElementById('detalhe-foto').src = r.fotos[0] ? miniatura(r.fotos[0], 800) : '';
+      document.getElementById('btn-ver-todas-fotos').onclick = () => { fecharModalDetalhes(); abrirGaleriaRelogio(r.id, null, { tipo: 'relogio', id: r.id }); };
       const grid = document.getElementById('detalhes-grid');
       const valorLabel = isPresente ? 'Valor Atribuído' : 'Valor Investido';
       const origemLabel = isPresente ? 'Presente de' : 'Origem';
@@ -1704,7 +1800,7 @@ function fecharModalSuave(modalId) {
                  file.type.toLowerCase().includes('heic') || 
                  file.type.toLowerCase().includes('heif');
 
-  if (isHeic && typeof heic2any !== 'undefined') {
+  if (isHeic && await garantirHeic2Any()) {
     try {
       const blobJpg = await heic2any({
         blob: file,
@@ -1730,7 +1826,7 @@ async function converterHeicSeNecessario(file) {
                  file.type.toLowerCase().includes('heic') || 
                  file.type.toLowerCase().includes('heif');
 
-  if (isHeic && typeof heic2any !== 'undefined') {
+  if (isHeic && await garantirHeic2Any()) {
     try {
       const resultado = await heic2any({
         blob: file,
@@ -1758,6 +1854,7 @@ async function converterHeicSeNecessario(file) {
 
   if (isHeic) {
     try {
+      if (!(await garantirHeic2Any())) throw new Error('Conversor HEIC indisponível');
       // Converte HEIC para Blob JPEG
       const blobJpg = await heic2any({
         blob: file,
@@ -2202,9 +2299,11 @@ Retorne APENAS o JSON.`;
     }
 
     function abrirModalCadastro() {
+      if (modoVisitante) return;
       document.getElementById('form-relogio').reset();
       document.getElementById('edit-id').value = '';
       document.getElementById('modal-form-title').innerText = "Cadastrar Novo Relógio";
+      document.getElementById('btn-salvar').innerText = "Salvar Novo Relógio";
       const btnDel = document.getElementById('btn-excluir-modal-relogio');
         if (btnDel) {
         btnDel.classList.add('hidden');
@@ -2220,6 +2319,7 @@ Retorne APENAS o JSON.`;
     }
     function fecharModalCadastro() { fecharModalSuave('modal-cadastro'); }
     function editarRelogio(id) {
+      if (modoVisitante) return;
       const r = bancoDados.relogios.find(item => item.id === id);
         if (!r) return;
       const fileFotoInp = document.getElementById('fotos-files');
@@ -2227,6 +2327,7 @@ Retorne APENAS o JSON.`;
         if (fileFotoInp) fileFotoInp.value = '';
         if (fileVidInp) fileVidInp.value = '';
       document.getElementById('modal-form-title').innerText = `Editar: ${r.marca} ${r.modelo}`;
+      document.getElementById('btn-salvar').innerText = "Salvar Alterações";
       document.getElementById('edit-id').value = r.id;
       const btnDel = document.getElementById('btn-excluir-modal-relogio');
         if (btnDel) {        btnDel.classList.remove('hidden');        btnDel.classList.add('flex');      }
@@ -2272,6 +2373,7 @@ Retorne APENAS o JSON.`;
     }
 
     function excluirRelogioModalAtual() {
+      if (modoVisitante) return;
       const id = document.getElementById('edit-id').value;
       if (!id) return;
       fecharModalCadastro();
@@ -2280,6 +2382,7 @@ Retorne APENAS o JSON.`;
 
     async function salvarRelogioLocal(e) {
       e.preventDefault();
+      if (modoVisitante) return;
       const editId = document.getElementById('edit-id').value;
       const targetId = editId || `rlg-${Date.now()}`;
         pendingChanges.fotosParaExcluir.push(...fotosRelogioExcluir);
@@ -2355,6 +2458,7 @@ Retorne APENAS o JSON.`;
 
 async function salvarCaixaLocal(e) {
   e.preventDefault();
+  if (modoVisitante) return;
   const editId = document.getElementById('edit-caixa-id').value;
   const targetId = editId || `box-${Date.now()}`;
   
@@ -2402,6 +2506,7 @@ async function salvarCaixaLocal(e) {
 }
 
     function removerRelogio(id) {
+      if (modoVisitante) return;
       const idx = bancoDados.relogios.findIndex(r => r.id === id);
         if (idx === -1) return;
       const relogio = bancoDados.relogios[idx];
@@ -2424,6 +2529,7 @@ async function salvarCaixaLocal(e) {
     }
 
     function removerCaixa(id) {
+      if (modoVisitante) return;
       const idx = bancoDados.caixas.findIndex(c => c.id === id);
         if (idx === -1) return;
       const caixa = bancoDados.caixas[idx];
@@ -2437,6 +2543,7 @@ async function salvarCaixaLocal(e) {
     }
 
     async function sincronizarTudoComGithub() {
+      if (modoVisitante) return;
       if (!CONFIG.token) { 
         alert("Configure seu Token do GitHub antes de sincronizar!"); 
         abrirModalConfig(); 
@@ -2947,6 +3054,7 @@ function renderizarSobre() {
 }
 
 function abrirModalEditarSobre() {
+  if (modoVisitante) return;
   const dadosSobre = bancoDados?.sobre || SOBRE_PADRAO;
   document.getElementById('input-sobre-titulo').value = dadosSobre.titulo || '';
   document.getElementById('input-sobre-conteudo').value = dadosSobre.conteudo || '';
@@ -2959,6 +3067,7 @@ function fecharModalEditarSobre() {
 }
 
 async function salvarSobre() {
+  if (modoVisitante) return;
   const titulo = document.getElementById('input-sobre-titulo').value.trim();
   const conteudo = document.getElementById('input-sobre-conteudo').value.trim();
   const hoje = new Date().toLocaleDateString('pt-BR');
@@ -3080,6 +3189,7 @@ async function salvarSobre() {
     });
 
     function abrirModalExColecao() {
+      if (modoVisitante) return;
       document.getElementById('form-ex-colecao').reset();
       document.getElementById('edit-ex-id').value = '';
       document.getElementById('modal-ex-colecao-title').innerText = "Adicionar Peça Histórica";
@@ -3099,6 +3209,7 @@ async function salvarSobre() {
     }
 
     function editarExColecao(id) {
+      if (modoVisitante) return;
       const item = (bancoDados.ex_colecao || []).find(x => String(x.id) === String(id));
       if (!item) return;
 
@@ -3133,6 +3244,7 @@ async function salvarSobre() {
     }
 
     function excluirExColecaoModalAtual() {
+      if (modoVisitante) return;
       const id = document.getElementById('edit-ex-id').value;
       if (!id) return;
       fecharModalExColecao();
@@ -3141,6 +3253,7 @@ async function salvarSobre() {
 
     async function salvarExColecaoLocal(e) {
       e.preventDefault();
+      if (modoVisitante) return;
       const editId = document.getElementById('edit-ex-id').value;
       const targetId = editId || `ex-${Date.now()}`;
 
@@ -3195,6 +3308,7 @@ async function salvarSobre() {
     }
 
     function removerExColecao(id) {
+      if (modoVisitante) return;
       if (!bancoDados.ex_colecao) return;
       const idx = bancoDados.ex_colecao.findIndex(x => String(x.id) === String(id));
       if (idx === -1) return;
@@ -3352,7 +3466,7 @@ function renderSelos(r, modo) {
 
 
 // ===== Tela de abertura: mensagens de status reais =====
-const SPLASH_TEMPO_MINIMO_MENSAGEM = 600; // ms que cada mensagem fica na tela
+const SPLASH_TEMPO_MINIMO_MENSAGEM = 250; // ms que cada mensagem fica na tela
 
 // Mostra uma nova mensagem (espera a anterior ficar o tempo mínimo) e move a barra de progresso
 async function splashStatus(texto, progresso) {
@@ -3411,16 +3525,15 @@ async function finalizarSplash() {
     }
     const urls = [...bancoDados.relogios]
       .sort((a, b) => new Date(b.data_compra || 0) - new Date(a.data_compra || 0))
-      .slice(0, 6)
+      .slice(0, 3)
       .map(r => r.fotos && r.fotos[0])
       .filter(Boolean)
-      .map(u => miniatura(u, 800));
+      .map(u => miniatura(u, 640));
     await splashStatus(`Carregando fotos (0/${urls.length}) ...`, 55);
     await precarregarImagens(urls, (n, total) => {
-      splashAtualizar(`Carregando fotos (${n}/${total}) ...`, 55 + (n / total) * 35);
-    });
+      splashAtualizar(`Carregando fotos (${n}/${total}) ...`, 55 + (n / total) * 40);
+    }, 1800);
     await splashStatus('Tudo pronto!', 100);
-    await new Promise(r => setTimeout(r, 500));
   } catch (e) {
     console.warn('Etapas finais da abertura:', e);
   }
@@ -3905,6 +4018,7 @@ document.getElementById('pd-foto-file')?.addEventListener('change', async functi
 });
 
 function abrirModalPresenteDado() {
+  if (modoVisitante) return;
   document.getElementById('form-presente-dado').reset();
   document.getElementById('edit-pd-id').value = '';
   document.getElementById('modal-presente-dado-title').innerText = 'Novo presente';
@@ -3921,6 +4035,7 @@ function fecharModalPresenteDado() {
 }
 
 function editarPresenteDado(id) {
+  if (modoVisitante) return;
   const p = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(id));
   if (!p) return;
   document.getElementById('modal-presente-dado-title').innerText = `Editar: ${p.marca} ${p.modelo}`;
@@ -3945,6 +4060,7 @@ function editarPresenteDado(id) {
 }
 
 function excluirPresenteDadoModalAtual() {
+  if (modoVisitante) return;
   const id = document.getElementById('edit-pd-id').value;
   if (!id) return;
   fecharModalPresenteDado();
@@ -3953,6 +4069,7 @@ function excluirPresenteDadoModalAtual() {
 
 async function salvarPresenteDadoLocal(e) {
   e.preventDefault();
+  if (modoVisitante) return;
   const editId = document.getElementById('edit-pd-id').value;
   const alvoId = editId || `pd-${Date.now()}`;
   const fotoFinal = pdEstado.foto;
@@ -3991,6 +4108,7 @@ async function salvarPresenteDadoLocal(e) {
 }
 
 function alternarStatusPresenteDado(id) {
+  if (modoVisitante) return;
   const p = (bancoDados.presentes_dados || []).find(x => String(x.id) === String(id));
   if (!p) return;
   p.status = p.status === 'entregue' ? 'a_entregar' : 'entregue';
@@ -4000,6 +4118,7 @@ function alternarStatusPresenteDado(id) {
 }
 
 function removerPresenteDado(id) {
+  if (modoVisitante) return;
   if (!bancoDados.presentes_dados) return;
   const idx = bancoDados.presentes_dados.findIndex(x => String(x.id) === String(id));
   if (idx === -1) return;
