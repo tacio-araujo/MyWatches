@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MyWatches</title>
+  <meta name="description" content="Coleção particular de relógios: peças, caixas, galeria e histórias." />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#03060a" id="meta-theme-color" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -14,12 +15,12 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: 'class' }</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://wsrv.nl">
+  <link rel="preconnect" href="https://raw.githubusercontent.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <!-- Conversor de HEIC para JPG no navegador -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <!-- HEIC e Chart.js são carregados sob demanda pelo app.js (performance) -->
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.525.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
   <link rel="stylesheet" href="css/style.css">
 
 </head>
@@ -27,7 +28,7 @@
   <div class="bg-luxury-pattern"></div>
       <!-- Splash Screen Tela Cheia -->
       <div id="app-splash-loader" class="fixed inset-0 z-[200] bg-[#03060a] flex flex-col justify-between items-center transition-opacity duration-700 py-12 sm:py-16 px-4">
-        <img src="images/relogiocapa.jpeg" alt="Carregando Todos os Itens" class="absolute inset-0 w-full h-full object-cover opacity-60">
+        <img src="images/relogiocapa.jpeg" alt="" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-60">
         <div class="absolute inset-0 bg-gradient-to-t from-[#03060a] via-black/30 to-[#03060a]/85 pointer-events-none"></div>
         
         <!-- Topo: Título da Coleção -->
@@ -96,7 +97,7 @@
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">App</span>
         </button>
-        <button data-action="abrirModalConfig" aria-label="Configurações" title="Configurações de Acesso" class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
+        <button id="btn-configuracoes" data-action="abrirModalConfig" aria-label="Configurações" title="Configurações de Acesso" class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
         <button id="btn-adicionar-principal" data-action="acaoBotaoAdicionar" class="bg-sky-500 text-slate-950 dark:bg-gradient-to-r dark:from-sky-600/30 dark:to-blue-600/30 dark:border dark:border-sky-400/50 dark:text-sky-200 hover:opacity-90 px-2.5 py-1 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold tracking-wider transition flex items-center gap-1">
@@ -109,7 +110,7 @@
   </header>
   <!-- Conteúdo Principal -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6 flex-1 w-full">
-    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-slate-200/60 dark:border-[#122238] mb-3">
+    <div id="abas-principais" class="rolagem-horizontal flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-slate-200/60 dark:border-[#122238] mb-3">
       <button data-action="alternarAba" data-args='["relogios"]' id="tab-btn-relogios" class="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition">
         <i data-lucide="watch" class="w-3.5 h-3.5"></i><span>Relógios</span>
         <span id="badge-count-relogios" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold">0</span>
@@ -133,12 +134,12 @@
           <i data-lucide="book-open" class="w-4 h-4"></i><span>Sobre</span>
         </button>
     </div>
-    <div id="controles-relogios" class="flex items-center gap-1.5 sm:gap-2 mb-3">
-      <div class="relative flex-1 min-w-0">
+    <div id="controles-relogios" class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3">
+      <div class="relative basis-full min-w-0 sm:basis-auto sm:flex-1">
         <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
         <input type="text" id="search" aria-label="Buscar no acervo" placeholder="Buscar no acervo..." class="w-full bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg pl-8 pr-2 py-1.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition" />
       </div>
-          <div class="w-32 sm:w-56 flex-shrink-0">
+          <div class="min-w-0 flex-1 sm:w-56 sm:flex-none">
             <select id="sort-select" aria-label="Ordenar acervo" data-change="aplicarFiltrosEOrdem" class="w-full bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg px-2 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer truncate">
               <option value="data_desc" selected>Data de Entrada (Recentes)</option>
               <option value="data_asc">Data de Entrada (Mais Antigos)</option>
@@ -155,7 +156,7 @@
       </div>
     </div>
     <!-- Pills de Filtro Rápido (Aba Relógios) -->
-    <div id="pills-filtros" class="flex items-center gap-1.5 overflow-x-auto pb-1 mb-2.5 scrollbar-none text-[11px] select-none"></div>
+    <div id="pills-filtros" class="rolagem-horizontal flex items-center gap-1.5 overflow-x-auto pb-1 mb-2.5 scrollbar-none text-[11px] select-none"></div>
     <!-- VIEW 1: Relógios -->
     <section id="view-relogios"><div id="grid-relogios" class="transition-all duration-300"></div></section>
     <!-- VIEW 2: Caixas -->
@@ -196,7 +197,7 @@
   <!-- Grid de Métricas Principais -->
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
       <!-- 1. Valor Total do Acervo -->
-        <div class="card-navy p-3 sm:p-4 rounded-xl flex flex-col justify-between">
+        <div class="card-navy metric-financeiro p-3 sm:p-4 rounded-xl flex flex-col justify-between">
           <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-medium">
             <i data-lucide="circle-dollar-sign" class="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 flex-shrink-0"></i>
             <span class="truncate">Valor Total do Acervo</span>
@@ -208,7 +209,7 @@
         </div>
 
     <!-- 2. Patrimônio Investido -->
-    <div class="card-navy p-3 sm:p-4 rounded-xl flex flex-col justify-between">
+    <div class="card-navy metric-financeiro p-3 sm:p-4 rounded-xl flex flex-col justify-between">
       <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-medium">
         <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 flex-shrink-0"></i>
         <span class="truncate">Patrimônio Investido</span>
@@ -219,7 +220,7 @@
       </div>
     </div>
     <!-- 3. Acervo em Presentes -->
-    <div class="card-navy p-3 sm:p-4 rounded-xl flex flex-col justify-between">
+    <div class="card-navy metric-financeiro p-3 sm:p-4 rounded-xl flex flex-col justify-between">
       <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-medium">
         <i data-lucide="gift" class="w-3.5 h-3.5 text-rose-500 dark:text-rose-400 flex-shrink-0"></i>
         <span class="truncate">Acervo em Presentes</span>
@@ -230,7 +231,7 @@
       </div>
     </div>
     <!-- 4. Preço Médio Real -->
-    <div class="card-navy p-3 sm:p-4 rounded-xl flex flex-col justify-between">
+    <div class="card-navy metric-financeiro p-3 sm:p-4 rounded-xl flex flex-col justify-between">
       <span class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5 font-medium">
         <i data-lucide="calculator" class="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 flex-shrink-0"></i>
         <span class="truncate">Preço Médio Real</span>
@@ -280,7 +281,7 @@
   </div>
   <!-- Linha 2 de Gráficos: Mecanismos e Maiores Valores -->
   <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
-    <div class="md:col-span-5 card-navy p-3.5 sm:p-4 rounded-xl">
+    <div class="md:col-span-5 card-navy grafico-mecanismos p-3.5 sm:p-4 rounded-xl">
       <h4 class="text-xs uppercase font-serif-lux font-bold text-emerald-600 dark:text-emerald-400 mb-2.5 tracking-wider flex items-center gap-1.5">
         <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Mecanismos / Calibres
       </h4>
@@ -295,7 +296,7 @@
         </div>
       </div>
     </div>
-     <div class="md:col-span-7 card-navy p-3.5 sm:p-4 rounded-xl">
+     <div class="md:col-span-7 card-navy grafico-financeiro p-3.5 sm:p-4 rounded-xl">
       <div class="flex items-center justify-between mb-2.5">
         <h4 class="text-xs uppercase font-serif-lux font-bold text-sky-600 dark:text-sky-400 tracking-wider flex items-center gap-1.5">
           <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Maiores Valores (R$)
@@ -438,7 +439,7 @@
 
         <!-- Cabeçalho da Carta -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-800 gap-4">
-          <div>
+          <div class="min-w-0 flex-1">
             <span class="text-xs uppercase tracking-widest text-amber-500/80 font-mono">Arquivo Pessoal & Legado</span>
             <h2 id="sobre-titulo-view" class="titulo-manuscrito text-amber-100 mt-1">
               Tempo, Memórias & Legado
@@ -525,7 +526,7 @@
     <div class="modal-dialog bg-white dark:bg-[#0b1424] border border-slate-200 dark:border-[#1d3356] rounded-2xl max-w-md w-full p-5 sm:p-6 relative shadow-2xl" role="dialog" aria-modal="true" aria-label="Configurações">
       <button data-action="fecharModalConfig" aria-label="Fechar" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       <h3 class="text-sm font-serif-lux font-bold text-sky-600 dark:text-sky-300 mb-1 tracking-wider uppercase">Configurações</h3>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Salvo apenas localmente no seu aparelho.</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">Salvo apenas localmente no seu aparelho. Com o token salvo, este aparelho entra em modo dono (edição liberada); sem token, o app fica em modo visitante.</p>
        <form data-submit="salvarConfig" class="space-y-3 text-xs">
         <div>
           <label class="text-slate-600 dark:text-slate-400 block mb-1">Usuário GitHub</label>
@@ -704,7 +705,8 @@
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Excluir</span>
           </button>
-          <button type="submit" id="btn-salvar" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-lg transition tracking-widest uppercase text-xs">Salvar Alteração Local</button>
+          <button type="button" data-action="fecharModalCadastro" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-3 px-4 rounded-lg transition tracking-wider uppercase text-xs">Cancelar</button>
+          <button type="submit" id="btn-salvar" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-lg transition tracking-widest uppercase text-xs">Salvar</button>
         </div>
       </form>
     </div>
@@ -738,7 +740,8 @@
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Excluir</span>
           </button>
-          <button type="submit" id="btn-salvar-caixa" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-lg transition tracking-widest uppercase text-xs">Salvar Alteração Local</button>
+          <button type="button" data-action="fecharModalCaixa" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-3 px-4 rounded-lg transition tracking-wider uppercase text-xs">Cancelar</button>
+          <button type="submit" id="btn-salvar-caixa" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-lg transition tracking-widest uppercase text-xs">Salvar</button>
         </div>
       </form>
     </div>
@@ -773,10 +776,10 @@
           <img id="galeria-img-zoom" src="" alt="Mídia" class="max-h-[75vh] sm:max-h-[58vh] w-auto max-w-full object-contain pointer-events-none transition-transform duration-100 will-change-transform">
           <video id="galeria-video-player" src="" controls autoplay playsinline loop class="hidden max-h-[75vh] sm:max-h-[58vh] w-auto max-w-full rounded object-contain bg-black"></video>
         </div>
-        <button data-action="navegarFotoGaleria" data-args='[-1]' data-event title="Anterior" class="absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white p-2 sm:p-2.5 rounded-full border border-slate-700/60 z-20 transition backdrop-blur-sm">
+        <button id="galeria-btn-anterior" data-action="navegarFotoGaleria" data-args='[-1]' data-event title="Anterior" aria-label="Foto anterior" class="absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white p-2 sm:p-2.5 rounded-full border border-slate-700/60 z-20 transition backdrop-blur-sm">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <button data-action="navegarFotoGaleria" data-args='[1]' data-event title="Próxima" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white p-2 sm:p-2.5 rounded-full border border-slate-700/60 z-20 transition backdrop-blur-sm">
+        <button id="galeria-btn-proxima" data-action="navegarFotoGaleria" data-args='[1]' data-event title="Próxima" aria-label="Próxima foto" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black/90 text-white p-2 sm:p-2.5 rounded-full border border-slate-700/60 z-20 transition backdrop-blur-sm">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
         <div class="absolute top-0 left-0 right-0 h-0.5 z-20 pointer-events-none"><div id="galeria-progresso" class="h-full w-0 bg-sky-400"></div></div>
@@ -845,7 +848,7 @@
           <div id="detalhe-box-video" class="hidden">
             <h4 class="text-xs uppercase tracking-wider text-sky-600 dark:text-sky-400 font-semibold mb-1 flex items-center gap-1"><i data-lucide="video" class="w-3.5 h-3.5"></i> Vídeo da Peça</h4>
             <div class="bg-black rounded-xl overflow-hidden border border-slate-700">
-              <video id="detalhe-video-player" controls class="w-full max-h-[180px] bg-black"></video>
+              <video id="detalhe-video-player" controls preload="metadata" playsinline class="w-full max-h-[180px] bg-black"></video>
             </div>
           </div>
             <div id="detalhe-box-historia" class="hidden">
@@ -934,6 +937,7 @@
   </div>
 </div>
 
+<div id="toast" role="status" aria-live="polite" class="fixed left-1/2 bottom-6 z-[300] -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900/95 border border-sky-500/40 text-slate-100 text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
 <script>
 /* Delegação de eventos: troca os onclick/onsubmit/onchange inline por data-attributes */
 (function () {
