@@ -147,7 +147,8 @@ html:not(.dark) .pill-filtro:not(.ativo) i { color: rgb(var(--c)); filter: satur
 .chip-legenda b { color: #e2e8f0; font-weight: 700; font-variant-numeric: tabular-nums; }
 html:not(.dark) .chip-legenda { color: #475569; }
 html:not(.dark) .chip-legenda b { color: #0f172a; }
-.seg-mec { height: 100%; width: 0; transition: width 1s cubic-bezier(.22, 1, .36, 1); }
+.seg-mec { height: 100%; width: 0; transition: width 1.4s cubic-bezier(.22, 1, .36, 1); }
+#metric-ocupacao-bar { transition: width 1.4s cubic-bezier(.22, 1, .36, 1); }
 
 /* ===== Galeria: troca suave da foto na tela cheia ===== */
 @keyframes galeria-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -156,14 +157,14 @@ html:not(.dark) .chip-legenda b { color: #0f172a; }
 /* ===== Título da carta (aba Sobre): fonte caligráfica, escrita com pena e floreio ===== */
 .titulo-manuscrito {
   font-family: 'Pinyon Script', 'Cinzel', Georgia, serif; font-weight: 400;
-  font-size: clamp(1.55rem, 6.4vw, 3rem); line-height: 1.35; letter-spacing: .01em;
-  position: relative; display: block; width: fit-content; max-width: calc(100% - 2rem);
-  padding: .12em 2rem .12em .05em; overflow: visible;
+  font-size: clamp(1.35rem, 7vw, 3rem); line-height: 1.35; letter-spacing: .01em;
+  position: relative; display: block; width: fit-content; max-width: 100%;
+  padding: .12em 2.2rem .12em .05em; overflow: visible; white-space: nowrap;
 }
-.titulo-texto { display: inline-block; padding-right: .18em; }
+.titulo-texto { display: inline-block; padding-right: .18em; white-space: nowrap; }
 .titulo-manuscrito.preparando .titulo-texto { opacity: 0; }
 .titulo-manuscrito.escrevendo .titulo-texto {
-  animation: escrever-titulo 2.6s cubic-bezier(.45, .05, .35, 1) both, tinta-seca 3.4s ease-out both;
+  animation: escrever-titulo 5s cubic-bezier(.4, .02, .25, 1) both, tinta-seca 6.2s ease-out both;
 }
 @keyframes escrever-titulo {
   from { clip-path: inset(-.4em 100% -.4em -.1em); }
@@ -173,11 +174,21 @@ html:not(.dark) .chip-legenda b { color: #0f172a; }
   0%   { color: #fbbf24; text-shadow: 0 0 16px rgba(251, 191, 36, .9); }
   100% { color: #fef3c7; text-shadow: 0 0 0 rgba(251, 191, 36, 0); }
 }
-.titulo-pena { display: none; position: absolute; left: calc(100% - 1.7rem); bottom: -2px; color: #fcd34d; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
-.titulo-manuscrito.escrevendo .titulo-pena { display: block; animation: pena-segue 2.6s cubic-bezier(.45, .05, .35, 1) both; }
+.titulo-pena { display: none; position: absolute; left: calc(100% - 2.5rem); bottom: -2px; color: #fcd34d; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.titulo-manuscrito.escrevendo .titulo-pena { display: block; animation: pena-segue 5s cubic-bezier(.4, .02, .25, 1) both; }
 .titulo-manuscrito.sem-pena .titulo-pena { display: none !important; }
-@keyframes pena-segue { from { left: 0; opacity: 1; } 90% { opacity: 1; } to { left: calc(100% - 1.7rem); opacity: 0; } }
-.titulo-pena svg { width: 1.6rem; height: 1.6rem; display: block; transform-origin: bottom left; animation: pena-escreve .32s ease-in-out infinite alternate; }
+@keyframes pena-segue {
+  0% { left: 0; opacity: 0; transform: translateY(2px); }
+  4% { opacity: 1; }
+  18% { transform: translateY(-3px); }
+  34% { transform: translateY(1px); }
+  50% { transform: translateY(-4px); }
+  66% { transform: translateY(0); }
+  82% { transform: translateY(-3px); }
+  94% { opacity: 1; transform: translateY(1px); }
+  100% { left: calc(100% - 2.5rem); opacity: 0; transform: translateY(-6px); }
+}
+.titulo-pena svg { width: 1.6rem; height: 1.6rem; display: block; transform-origin: bottom left; animation: pena-escreve .55s ease-in-out infinite alternate; }
 @keyframes pena-escreve { from { transform: rotate(-8deg); } to { transform: rotate(6deg) translateY(-2px); } }
 
 .floreio-titulo { display: block; width: min(15rem, 80%); height: auto; margin-top: .1rem; overflow: visible; }
@@ -185,9 +196,9 @@ html:not(.dark) .chip-legenda b { color: #0f172a; }
 .floreio-titulo .losango { fill: #fbbf24; transform-box: fill-box; transform-origin: center; }
 .floreio-titulo.preparando .tr, .floreio-titulo.preparando .losango { opacity: 0; }
 .floreio-titulo.escrevendo .tr { stroke-dashoffset: 1; animation: traco-desenha .9s ease-out both; }
-.floreio-titulo.escrevendo .tr-curva { animation-delay: 1.9s; }
-.floreio-titulo.escrevendo .tr-linha { animation-delay: 2.5s; animation-duration: 1.2s; }
-.floreio-titulo.escrevendo .losango { animation: losango-pop .5s cubic-bezier(.3, 1.6, .5, 1) 1.6s both; }
+.floreio-titulo.escrevendo .tr-curva { animation-delay: 3.9s; }
+.floreio-titulo.escrevendo .tr-linha { animation-delay: 4.6s; animation-duration: 1.4s; }
+.floreio-titulo.escrevendo .losango { animation: losango-pop .5s cubic-bezier(.3, 1.6, .5, 1) 3.5s both; }
 @keyframes traco-desenha { 0% { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes losango-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
