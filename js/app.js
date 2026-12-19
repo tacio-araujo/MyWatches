@@ -74,13 +74,15 @@ function aplicarModoVisitante() {
   document.getElementById('btn-adicionar-principal')?.classList.add('hidden');
   const btnConfig = document.getElementById('btn-configuracoes');
   if (linkCompartilhado) {
-    // Link de vitrine: nem configurações, nem compartilhar de novo
+    // Link de vitrine: no menu de três pontinhos só fica o modo claro/escuro
     btnConfig?.classList.add('hidden');
     document.getElementById('btn-compartilhar-acervo')?.classList.add('hidden');
   } else if (btnConfig) {
-    // Aparelho sem token: a engrenagem é a porta de entrada do dono
+    // Aparelho sem token: o item do menu é a porta de entrada do dono
     btnConfig.setAttribute('aria-label', 'Acesso do dono');
     btnConfig.title = 'Acesso do dono (salvar token para editar)';
+    const rotulo = document.getElementById('label-configuracoes');
+    if (rotulo) rotulo.textContent = 'Acesso do dono';
   }
   // Ordenar por valor entregaria a faixa de preços: fora para visitante
   const selectOrdem = document.getElementById('sort-select');
@@ -273,16 +275,64 @@ function fecharModalSuave(modalId) {
       });
     }
 
-    function inicializarTema() {
-      const temaSalvo = localStorage.getItem('theme');
-      if (temaSalvo === 'light') { 
-        document.documentElement.classList.remove('dark'); 
-        document.getElementById('meta-theme-color').setAttribute('content', '#f8fafc'); 
-      } else { 
-        document.documentElement.classList.add('dark'); 
-        document.getElementById('meta-theme-color').setAttribute('content', '#03060a'); 
-      }
+    // ----- Tema claro/escuro (padrão: escuro; escolha salva no aparelho) -----
+    function aplicarTema(tema, salvar) {
+      const claro = tema === 'light';
+      document.documentElement.classList.toggle('dark', !claro);
+      document.getElementById('meta-theme-color')?.setAttribute('content', claro ? '#f8fafc' : '#03060a');
+      if (salvar) { try { localStorage.setItem('theme', claro ? 'light' : 'dark'); } catch (e) {} }
+      atualizarRotuloTema();
     }
+    function atualizarRotuloTema() {
+      const claro = !document.documentElement.classList.contains('dark');
+      const rotulo = document.getElementById('label-tema');
+      if (rotulo) rotulo.textContent = claro ? 'Modo escuro' : 'Modo claro';
+    }
+    function inicializarTema() {
+      let temaSalvo = null;
+      try { temaSalvo = localStorage.getItem('theme'); } catch (e) {}
+      aplicarTema(temaSalvo === 'light' ? 'light' : 'dark', false);
+    }
+    function alternarTema() {
+      const claro = !document.documentElement.classList.contains('dark');
+      aplicarTema(claro ? 'dark' : 'light', true);
+      // Gráficos do painel Geral têm cores próprias por tema: redesenha se estiver aberto
+      if (abaAtiva === 'geral' && typeof carregarDashboardGeral === 'function') carregarDashboardGeral();
+    }
+
+    // ----- Menu de três pontinhos do cabeçalho -----
+    function fecharMenuTresPontos() {
+      document.getElementById('menu-tres-pontos')?.classList.add('hidden');
+      document.getElementById('btn-menu-tres-pontos')?.setAttribute('aria-expanded', 'false');
+    }
+    function alternarMenuTresPontos() {
+      const menu = document.getElementById('menu-tres-pontos');
+      if (!menu) return;
+      const vaiAbrir = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !vaiAbrir);
+      document.getElementById('btn-menu-tres-pontos')?.setAttribute('aria-expanded', vaiAbrir ? 'true' : 'false');
+      if (vaiAbrir && window.lucide) lucide.createIcons();
+    }
+    // Fecha ao clicar fora, ao escolher um item ou apertar Esc
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('menu-tres-pontos-wrap');
+      if (!wrap || wrap.contains(e.target)) {
+        if (e.target.closest && e.target.closest('.item-menu-tres-pontos')) fecharMenuTresPontos();
+        return;
+      }
+      fecharMenuTresPontos();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const menu = document.getElementById('menu-tres-pontos');
+      if (menu && !menu.classList.contains('hidden')) {
+        fecharMenuTresPontos();
+        document.getElementById('btn-menu-tres-pontos')?.focus({ preventScroll: true });
+      }
+    });
+    // Tema, rótulos e travas do menu já valem na abertura (antes dos dados chegarem)
+    inicializarTema();
+    aplicarModoVisitante();
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault(); 
       deferredPrompt = e;
