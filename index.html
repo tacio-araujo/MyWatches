@@ -7,6 +7,7 @@
   <meta name="description" content="Coleção particular de relógios: peças, caixas, galeria e histórias." />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#03060a" id="meta-theme-color" />
+  <script>try{if(localStorage.getItem("theme")==="light"){document.documentElement.classList.remove("dark");document.getElementById("meta-theme-color").setAttribute("content","#f8fafc");}}catch(e){}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MyWatches" />
@@ -24,7 +25,7 @@
   <link rel="stylesheet" href="css/style.css">
 
 </head>
-<body class="bg-[#03060a] text-slate-100 dark:bg-[#03060a] dark:text-slate-100 flex flex-col justify-between select-none sm:select-auto">
+<body class="bg-slate-50 text-slate-900 dark:bg-[#03060a] dark:text-slate-100 flex flex-col justify-between select-none sm:select-auto">
   <div class="bg-luxury-pattern"></div>
       <!-- Splash Screen Tela Cheia -->
       <div id="app-splash-loader" class="fixed inset-0 z-[200] bg-[#03060a] flex flex-col justify-between items-center transition-opacity duration-700 py-12 sm:py-16 px-4">
@@ -80,14 +81,6 @@
           <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
           <span>Offline</span>
         </span>
-<!-- Botão Compartilhar Acervo -->
-        <button 
-          id="btn-compartilhar-acervo" 
-          data-action="copiarLinkCompartilhamento" aria-label="Compartilhar coleção" 
-          title="Compartilhar Coleção (Modo Visitante)"
-          class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-amber-500/30 transition-all flex items-center justify-center shadow-lg active:scale-95">
-          <i data-lucide="share-2" class="w-5 h-5"></i>
-        </button>
         <button id="btn-sync-all" data-action="sincronizarTudoComGithub" aria-label="Sincronizar com o GitHub" class="hidden bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/50 hover:bg-emerald-600/30 px-2.5 py-1 rounded-lg text-xs font-semibold tracking-wider transition items-center gap-1 animate-pulse shadow-[0_0_15px_rgba(16,185,129,0.2)]">
           <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Sincronizar</span>
@@ -97,14 +90,42 @@
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">App</span>
         </button>
-        <button id="btn-configuracoes" data-action="abrirModalConfig" aria-label="Configurações" title="Configurações de Acesso" class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-        </button>
         <button id="btn-adicionar-principal" data-action="acaoBotaoAdicionar" class="bg-sky-500 text-slate-950 dark:bg-gradient-to-r dark:from-sky-600/30 dark:to-blue-600/30 dark:border dark:border-sky-400/50 dark:text-sky-200 hover:opacity-90 px-2.5 py-1 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold tracking-wider transition flex items-center gap-1">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span id="label-btn-adicionar" class="hidden sm:inline">Adicionar Relógio</span>
           <span class="sm:hidden">Novo</span>
         </button>
+        <!-- Menu de três pontinhos: compartilhar, acesso do dono e tema -->
+        <div id="menu-tres-pontos-wrap" class="relative">
+          <button id="btn-menu-tres-pontos" type="button" data-action="alternarMenuTresPontos"
+            aria-label="Abrir menu" aria-haspopup="menu" aria-expanded="false" title="Menu"
+            class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
+            <i data-lucide="more-vertical" class="w-5 h-5"></i>
+          </button>
+          <div id="menu-tres-pontos" role="menu" aria-label="Menu"
+            class="hidden absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#0b1424] shadow-2xl p-1.5 z-50">
+            <button id="btn-compartilhar-acervo" type="button" role="menuitem"
+              data-action="copiarLinkCompartilhamento" aria-label="Compartilhar coleção"
+              title="Compartilhar Coleção (Modo Visitante)"
+              class="item-menu-tres-pontos w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition">
+              <i data-lucide="share-2" class="w-4 h-4 text-amber-500 flex-shrink-0"></i>
+              <span>Compartilhar coleção</span>
+            </button>
+            <button id="btn-configuracoes" type="button" role="menuitem"
+              data-action="abrirModalConfig" aria-label="Configurações" title="Configurações de Acesso"
+              class="item-menu-tres-pontos w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition">
+              <i data-lucide="settings" class="w-4 h-4 text-sky-500 flex-shrink-0"></i>
+              <span id="label-configuracoes">Configurações</span>
+            </button>
+            <button id="btn-alternar-tema" type="button" role="menuitem"
+              data-action="alternarTema" aria-label="Alternar modo claro e escuro"
+              class="item-menu-tres-pontos w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0c182b] transition">
+              <span class="icone-tema-sol flex-shrink-0"><i data-lucide="sun" class="w-4 h-4 text-amber-500"></i></span>
+              <span class="icone-tema-lua flex-shrink-0"><i data-lucide="moon" class="w-4 h-4 text-sky-500"></i></span>
+              <span id="label-tema">Modo claro</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
