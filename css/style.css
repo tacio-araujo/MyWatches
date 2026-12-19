@@ -243,3 +243,61 @@ body.modo-visitante .valor-sigiloso {
 
 /* Aviso rápido (ex.: link copiado) */
 #toast.toast-visivel { opacity: 1; transform: translate(-50%, 0); }
+
+
+/* ===== Menu de três pontinhos + modo claro ===== */
+/* Ícone do item de tema: sol no escuro (vai para o claro), lua no claro */
+.icone-tema-lua { display: none; }
+html:not(.dark) .icone-tema-lua { display: inline-flex; }
+html:not(.dark) .icone-tema-sol { display: none; }
+#menu-tres-pontos { animation: menu-entra .16s ease-out; transform-origin: top right; }
+@keyframes menu-entra { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Fundo com foto de capa: véu claro no modo claro */
+html:not(.dark) .bg-luxury-pattern {
+  background-image: radial-gradient(circle at center, rgba(248,250,252,0.72) 0%, rgba(248,250,252,0.9) 65%, rgba(248,250,252,0.97) 100%), url('../images/relogiocapa.jpeg');
+  opacity: 0.55;
+}
+/* Cards azul-marinho viram brancos no modo claro */
+html:not(.dark) .card-navy {
+  background: linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(248,250,252,0.97) 100%);
+  border-color: rgba(203,213,225,0.9);
+  box-shadow: 0 6px 20px -12px rgba(15,23,42,0.25);
+}
+html:not(.dark) .card-navy:hover {
+  border-color: rgba(56,189,248,0.55);
+  box-shadow: 0 10px 28px -12px rgba(2,132,199,0.35);
+}
+/* Barra de rolagem e esqueleto das fotos no modo claro */
+html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+html:not(.dark) img[loading="lazy"]:not(.carregada) {
+  background: linear-gradient(100deg, #e2e8f0 35%, #f8fafc 50%, #e2e8f0 65%);
+  background-size: 200% 100%;
+}
+/* Classificação no cadastro: ícones apagados legíveis no claro */
+html:not(.dark) .rating-btn { color: #94a3b8; }
+/* Carta (aba Sobre): tinta âmbar legível no papel claro */
+html:not(.dark) .titulo-manuscrito { color: #92400e; }
+html:not(.dark) .titulo-pena { color: #d97706; }
+html:not(.dark) .titulo-manuscrito.escrevendo .titulo-texto {
+  animation: escrever-titulo 5s cubic-bezier(.4, .02, .25, 1) both, tinta-seca-clara 6.2s ease-out both;
+}
+@keyframes tinta-seca-clara {
+  0%   { color: #d97706; text-shadow: 0 0 16px rgba(217, 119, 6, .55); }
+  100% { color: #92400e; text-shadow: 0 0 0 rgba(217, 119, 6, 0); }
+}
+/* Modais de presente dado e arquivo: campos e títulos no modo claro */
+html:not(.dark) #modal-presente-dado-title,
+html:not(.dark) #modal-ex-colecao-title { color: #0f172a; }
+html:not(.dark) #modal-presente-dado label,
+html:not(.dark) #modal-ex-colecao label { color: #475569; }
+html:not(.dark) #modal-presente-dado input,
+html:not(.dark) #modal-presente-dado select,
+html:not(.dark) #modal-presente-dado textarea,
+html:not(.dark) #modal-ex-colecao input,
+html:not(.dark) #modal-ex-colecao select,
+html:not(.dark) #modal-ex-colecao textarea {
+  background: #f8fafc; border-color: #cbd5e1; color: #0f172a;
+}
+html:not(.dark) #modal-presente-dado .border-slate-700\/60,
+html:not(.dark) #modal-ex-colecao .border-slate-700\/60 { border-color: #e2e8f0; }
