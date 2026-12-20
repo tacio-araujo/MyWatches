@@ -301,3 +301,21 @@ html:not(.dark) #modal-ex-colecao textarea {
 }
 html:not(.dark) #modal-presente-dado .border-slate-700\/60,
 html:not(.dark) #modal-ex-colecao .border-slate-700\/60 { border-color: #e2e8f0; }
+
+/* ===== Ajuste fino: toque nos três pontinhos + busca recolhível ===== */
+/* O ícone nunca captura o toque: quem recebe é o botão (40x40, flex) */
+#btn-menu-tres-pontos, #btn-busca, #btn-fechar-busca {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-menu-tres-pontos svg, #btn-menu-tres-pontos i,
+#btn-busca svg, #btn-busca i,
+#btn-fechar-busca svg, #btn-fechar-busca i,
+.item-menu-tres-pontos svg, .item-menu-tres-pontos i { pointer-events: none; }
+/* Lupa acesa enquanto a busca está aberta */
+#btn-busca.busca-ativa { color: #0284c7; border-color: rgba(56,189,248,.6); }
+html.dark #btn-busca.busca-ativa { color: #38bdf8; }
+/* Celular com busca aberta: campo na largura total, ordenação/visualização embaixo */
+@media (max-width: 640px) {
+  #controles-relogios.busca-aberta #busca-wrap { order: -1; }
+}
