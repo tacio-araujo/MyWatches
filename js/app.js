@@ -330,6 +330,42 @@ function fecharModalSuave(modalId) {
         document.getElementById('btn-menu-tres-pontos')?.focus({ preventScroll: true });
       }
     });
+    // ----- Busca recolhível: só a lupa; abre o campo com foco -----
+    // Fechar (X, lupa de novo ou Esc no campo) limpa o texto e reaplica os filtros.
+    function alternarBusca() {
+      const wrap = document.getElementById('busca-wrap');
+      if (!wrap) return;
+      if (wrap.classList.contains('hidden')) {
+        wrap.classList.remove('hidden');
+        document.getElementById('controles-relogios')?.classList.add('busca-aberta');
+        const btn = document.getElementById('btn-busca');
+        btn?.setAttribute('aria-expanded', 'true');
+        btn?.setAttribute('aria-label', 'Fechar busca');
+        btn?.classList.add('busca-ativa');
+        if (window.lucide) lucide.createIcons();
+        requestAnimationFrame(() => document.getElementById('search')?.focus({ preventScroll: true }));
+      } else {
+        fecharBusca();
+      }
+    }
+    function fecharBusca() {
+      const wrap = document.getElementById('busca-wrap');
+      const campo = document.getElementById('search');
+      const tinhaTexto = !!(campo && campo.value);
+      if (campo) campo.value = '';
+      wrap?.classList.add('hidden');
+      document.getElementById('controles-relogios')?.classList.remove('busca-aberta');
+      const btn = document.getElementById('btn-busca');
+      btn?.setAttribute('aria-expanded', 'false');
+      btn?.setAttribute('aria-label', 'Abrir busca');
+      btn?.classList.remove('busca-ativa');
+      clearTimeout(debounceSearchTimer);
+      if (tinhaTexto) aplicarFiltrosEOrdem();
+    }
+    document.getElementById('search')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); fecharBusca(); }
+    });
+
     // Tema, rótulos e travas do menu já valem na abertura (antes dos dados chegarem)
     inicializarTema();
     aplicarModoVisitante();
