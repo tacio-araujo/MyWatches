@@ -99,8 +99,8 @@
         <div id="menu-tres-pontos-wrap" class="relative">
           <button id="btn-menu-tres-pontos" type="button" data-action="alternarMenuTresPontos"
             aria-label="Abrir menu" aria-haspopup="menu" aria-expanded="false" title="Menu"
-            class="p-1.5 sm:p-2 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
-            <i data-lucide="more-vertical" class="w-5 h-5"></i>
+            class="w-10 h-10 flex items-center justify-center flex-shrink-0 text-slate-600 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 transition rounded-lg hover:bg-slate-100 dark:hover:bg-[#0c182b]">
+            <i data-lucide="more-vertical" class="w-5 h-5 pointer-events-none"></i>
           </button>
           <div id="menu-tres-pontos" role="menu" aria-label="Menu"
             class="hidden absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#0b1424] shadow-2xl p-1.5 z-50">
@@ -156,12 +156,20 @@
         </button>
     </div>
     <div id="controles-relogios" class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3">
-      <div class="relative basis-full min-w-0 sm:basis-auto sm:flex-1">
-        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
-        <input type="text" id="search" aria-label="Buscar no acervo" placeholder="Buscar no acervo..." class="w-full bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg pl-8 pr-2 py-1.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition" />
+      <button id="btn-busca" type="button" data-action="alternarBusca" aria-label="Abrir busca" aria-expanded="false" aria-controls="busca-wrap" title="Buscar no acervo"
+        class="w-10 h-10 flex items-center justify-center flex-shrink-0 bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-slate-500 dark:text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 rounded-lg transition">
+        <i data-lucide="search" class="w-4 h-4 pointer-events-none"></i>
+      </button>
+      <div id="busca-wrap" class="relative hidden basis-full min-w-0 sm:basis-auto sm:flex-1">
+        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+        <input type="text" id="search" aria-label="Buscar no acervo" placeholder="Buscar no acervo..." class="w-full h-10 bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg pl-8 pr-10 py-1.5 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 transition" />
+        <button id="btn-fechar-busca" type="button" data-action="fecharBusca" aria-label="Fechar busca" title="Fechar busca"
+          class="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-sky-500 dark:hover:text-sky-300 rounded-md transition">
+          <i data-lucide="x" class="w-4 h-4 pointer-events-none"></i>
+        </button>
       </div>
           <div class="min-w-0 flex-1 sm:w-56 sm:flex-none">
-            <select id="sort-select" aria-label="Ordenar acervo" data-change="aplicarFiltrosEOrdem" class="w-full bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg px-2 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer truncate">
+            <select id="sort-select" aria-label="Ordenar acervo" data-change="aplicarFiltrosEOrdem" class="w-full h-10 bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-xs rounded-lg px-2 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer truncate">
               <option value="data_desc" selected>Data de Entrada (Recentes)</option>
               <option value="data_asc">Data de Entrada (Mais Antigos)</option>
               <option value="valor_desc">Maior Valor</option>
@@ -169,7 +177,7 @@
               <option value="marca_asc">Marca (A-Z)</option>
             </select>
           </div>
-      <div class="flex items-center bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] rounded-lg p-0.5 flex-shrink-0" id="view-mode-selector">
+      <div class="flex items-center h-10 bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] rounded-lg p-0.5 flex-shrink-0" id="view-mode-selector">
         <button type="button" data-action="definirModoVisualizacao" data-args='["grid-1"]' id="btn-view-grid-1" title="1 Card por linha" class="p-1 sm:p-1.5 rounded transition text-xs font-semibold"><i data-lucide="square" class="w-3.5 h-3.5"></i></button>
         <button type="button" data-action="definirModoVisualizacao" data-args='["grid-2"]' id="btn-view-grid-2" title="2 Cards por linha" class="p-1 sm:p-1.5 rounded transition text-xs font-semibold"><i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i></button>
         <button type="button" data-action="definirModoVisualizacao" data-args='["grid-3"]' id="btn-view-grid-3" title="3 Cards por linha" class="p-1 sm:p-1.5 rounded transition text-xs font-semibold"><i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i></button>
