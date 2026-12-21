@@ -194,23 +194,28 @@
     <section id="view-galeria" class="hidden space-y-3">
       <div class="card-navy p-2.5 sm:p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
         <div id="pills-galeria-tipo" class="flex items-center gap-1.5 select-none text-[11px]">
-          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["todos"]' id="pill-gal-todos" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap transition bg-sky-500 text-slate-950 font-semibold shadow-sm">
+          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["todos"]' id="pill-gal-todos" style="--c:56,189,248" class="pill-filtro ativo inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap font-semibold">
             <i data-lucide="layers" class="w-3 h-3"></i>
             <span>Todos</span>
             <span id="badge-gal-todos" class="text-[10px] opacity-80">(0)</span>
           </button>
-          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["fotos"]' id="pill-gal-fotos" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap transition border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#070e1a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["fotos"]' id="pill-gal-fotos" style="--c:52,211,153" class="pill-filtro inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap font-semibold">
             <i data-lucide="image" class="w-3 h-3"></i>
             <span>Fotos</span>
             <span id="badge-gal-fotos" class="text-[10px] opacity-80">(0)</span>
           </button>
-          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["videos"]' id="pill-gal-videos" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap transition border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#070e1a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <button type="button" data-action="definirFiltroGaleriaTipo" data-args='["videos"]' id="pill-gal-videos" style="--c:167,139,250" class="pill-filtro inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap font-semibold">
             <i data-lucide="video" class="w-3 h-3"></i>
             <span>Vídeos</span>
             <span id="badge-gal-videos" class="text-[10px] opacity-80">(0)</span>
           </button>
         </div>
-       <div class="flex items-center gap-2">
+       <div class="flex items-center gap-2 flex-wrap">
+          <select id="galeria-ordem" aria-label="Ordenar galeria" data-change="definirOrdemGaleria" class="h-7 bg-white dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] text-[11px] rounded-lg px-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer">
+            <option value="recentes" selected>Mais novas primeiro</option>
+            <option value="antigas">Mais antigas primeiro</option>
+            <option value="relogio">Por relógio</option>
+          </select>
           <div class="flex items-center bg-slate-50 dark:bg-[#070e1a] border border-slate-200 dark:border-[#172b47] rounded-lg p-0.5">
             <button type="button" data-action="definirTamanhoGaleria" data-args='["sm"]' id="btn-gal-sm" title="Miniaturas Pequenas" class="px-2 py-1 text-[11px] rounded transition font-medium">P</button>
             <button type="button" data-action="definirTamanhoGaleria" data-args='["md"]' id="btn-gal-md" title="Miniaturas Médias" class="px-2 py-1 text-[11px] rounded transition font-medium">M</button>
@@ -802,6 +807,7 @@
       <!-- Palco Central de Mídia com Pinça, Scroll e Double-Click -->
       <div id="touch-area-galeria" class="relative rounded-lg sm:rounded-xl bg-black flex-1 min-h-[300px] sm:min-h-[460px] flex items-center justify-center overflow-hidden cursor-pointer select-none">
         <div class="img-zoom-box w-full h-full flex items-center justify-center relative">
+          <div id="galeria-carregando" class="galeria-spinner hidden" aria-hidden="true"></div>
           <img id="galeria-img-zoom" src="" alt="Mídia" class="max-h-[75vh] sm:max-h-[58vh] w-auto max-w-full object-contain pointer-events-none transition-transform duration-100 will-change-transform">
           <video id="galeria-video-player" src="" controls autoplay playsinline loop class="hidden max-h-[75vh] sm:max-h-[58vh] w-auto max-w-full rounded object-contain bg-black"></video>
         </div>
