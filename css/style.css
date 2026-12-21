@@ -150,9 +150,15 @@ html:not(.dark) .chip-legenda b { color: #0f172a; }
 .seg-mec { height: 100%; width: 0; transition: width 1.4s cubic-bezier(.22, 1, .36, 1); }
 #metric-ocupacao-bar { transition: width 1.4s cubic-bezier(.22, 1, .36, 1); }
 
-/* ===== Galeria: troca suave da foto na tela cheia ===== */
-@keyframes galeria-fade { from { opacity: 0; } to { opacity: 1; } }
-#galeria-img-zoom.galeria-fade { animation: galeria-fade .4s ease-out; }
+/* ===== Galeria: foto ampliada só aparece depois de carregar (sem piscar a anterior) ===== */
+#galeria-img-zoom { opacity: 0; }
+#galeria-img-zoom.galeria-foto-pronta { opacity: 1; transition: opacity .3s ease-out, transform .1s; }
+.galeria-spinner {
+  position: absolute; width: 34px; height: 34px; border-radius: 9999px; z-index: 10;
+  border: 3px solid rgba(56, 189, 248, .2); border-top-color: #38bdf8;
+  animation: galeria-girar .8s linear infinite;
+}
+@keyframes galeria-girar { to { transform: rotate(360deg); } }
 
 /* ===== Título da carta (aba Sobre): fonte caligráfica, escrita com pena e floreio ===== */
 .titulo-manuscrito {
