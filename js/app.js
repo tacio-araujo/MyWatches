@@ -1298,6 +1298,10 @@ function fecharModalSuave(modalId) {
     let indiceGaleriaModal = 0;
     let zoomAtivoManual = false;
     let galeriaGridSize = localStorage.getItem('mywatches_galeria_grid') || 'md';
+    // Ordenação da galeria: padrão é da foto mais nova para a mais velha
+    let ordemGaleria = localStorage.getItem('mywatches_galeria_ordem') || 'recentes';
+    if (!['recentes', 'antigas', 'relogio'].includes(ordemGaleria)) ordemGaleria = 'recentes';
+    let trocaFotoToken = 0; // evita foto antiga piscar enquanto a nova carrega
     let lastTapTempo = 0;
 
   // Alterna entre Mês e Ano nas pills
@@ -1389,6 +1393,7 @@ function fecharModalSuave(modalId) {
     }
 
     function atualizarBotoesFiltroGaleria() {
+      // Cada pílula tem sua cor (--c no HTML); aqui só liga/desliga o estado ativo
       const botoes = [
         { id: 'todos', el: document.getElementById('pill-gal-todos') },
         { id: 'fotos', el: document.getElementById('pill-gal-fotos') },
@@ -1396,12 +1401,22 @@ function fecharModalSuave(modalId) {
       ];
       botoes.forEach(b => {
         if (!b.el) return;
-        if (b.id === filtroGaleriaTipo) {
-          b.el.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap transition bg-sky-500 text-slate-950 font-semibold shadow-sm";
-        } else {
-          b.el.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full whitespace-nowrap transition border border-slate-200 dark:border-[#1b2f4d] bg-white dark:bg-[#070e1a] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
-        }
+        b.el.classList.toggle('ativo', b.id === filtroGaleriaTipo);
       });
+    }
+
+    function definirOrdemGaleria(evento) {
+      const valor = (evento && evento.target && evento.target.value) || this.value;
+      if (!['recentes', 'antigas', 'relogio'].includes(valor)) return;
+      ordemGaleria = valor;
+      localStorage.setItem('mywatches_galeria_ordem', valor);
+      renderizarGaleria();
+    }
+
+    // A data da foto mora no nome do arquivo enviado (ex.: watch-1794185470457-foto_0.jpg)
+    function timestampMidia(url) {
+      const numeros = String(url || '').match(/\d{10,}/g);
+      return numeros ? Math.max(...numeros.map(Number)) : 0;
     }
 
     function definirTamanhoGaleria(tamanho) {
@@ -1412,6 +1427,7 @@ function fecharModalSuave(modalId) {
 
     function obterMidiasGaleriaFiltradas() {
       const midias = [];
+      let sequencia = 0;
       (bancoDados.relogios || []).forEach(r => {
         if (filtroGaleriaTipo !== 'videos' && r.fotos) {
           r.fotos.forEach((url, fIdx) => {
@@ -1421,7 +1437,9 @@ function fecharModalSuave(modalId) {
               marca: r.marca,
               modelo: r.modelo,
               relogioId: r.id,
-              isCapa: fIdx === 0
+              isCapa: fIdx === 0,
+              ts: timestampMidia(url),
+              seq: sequencia++
             });
           });
         }
@@ -1432,10 +1450,23 @@ function fecharModalSuave(modalId) {
             marca: r.marca,
             modelo: r.modelo,
             relogioId: r.id,
-            isCapa: false
+            isCapa: false,
+            ts: timestampMidia(r.video),
+            seq: sequencia++
           });
         }
       });
+      if (ordemGaleria === 'relogio') {
+        // Agrupa por peça (marca + modelo, A-Z); dentro da peça, mais novas primeiro
+        midias.sort((a, b) =>
+          `${a.marca} ${a.modelo}`.localeCompare(`${b.marca} ${b.modelo}`, 'pt-BR') ||
+          (b.ts - a.ts) || (a.seq - b.seq));
+      } else if (ordemGaleria === 'antigas') {
+        midias.sort((a, b) => (a.ts - b.ts) || (a.seq - b.seq));
+      } else {
+        // Padrão: mais novas primeiro
+        midias.sort((a, b) => (b.ts - a.ts) || (a.seq - b.seq));
+      }
       return midias;
     }
 
@@ -1486,6 +1517,35 @@ function fecharModalSuave(modalId) {
       lucide.createIcons();
     }
 
+    // Só mostra a foto depois que ela carregou: sem isso, o navegador mantém
+    // a foto anterior na tela enquanto a nova baixa, e ela "pisca" no ampliar.
+    function trocarFotoVisualizador(url) {
+      const imgZoom = document.getElementById('galeria-img-zoom');
+      const carregando = document.getElementById('galeria-carregando');
+      if (!imgZoom) return;
+      const token = ++trocaFotoToken;
+      imgZoom.classList.remove('galeria-foto-pronta');
+      carregando?.classList.remove('hidden');
+      const mostrar = () => {
+        if (token !== trocaFotoToken) return; // já trocaram de foto de novo
+        imgZoom.src = url;
+        carregando?.classList.add('hidden');
+        requestAnimationFrame(() => {
+          if (token === trocaFotoToken) imgZoom.classList.add('galeria-foto-pronta');
+        });
+        // Pré-carrega as vizinhas para a navegação seguinte ser instantânea
+        [indiceGaleriaModal - 1, indiceGaleriaModal + 1].forEach(i => {
+          const vizinha = midiasGaleriaModal[(i + midiasGaleriaModal.length) % midiasGaleriaModal.length];
+          if (vizinha && vizinha.tipo === 'foto') { const pre = new Image(); pre.src = vizinha.url; }
+        });
+      };
+      const pre = new Image();
+      pre.onload = () => { if (pre.decode) pre.decode().then(mostrar).catch(mostrar); else mostrar(); };
+      pre.onerror = mostrar;
+      pre.src = url;
+      if (pre.complete && pre.naturalWidth > 0) mostrar();
+    }
+
     function atualizarConteudoVisualizador() {
       if (midiasGaleriaModal.length === 0) return;
       desativarZoom();
@@ -1499,8 +1559,11 @@ function fecharModalSuave(modalId) {
         btnFicha.classList.toggle('hidden', !item.relogioId);
       }
       if (item.tipo === 'video') {
+        trocaFotoToken++;
         imgZoom.classList.add('hidden');
-        imgZoom.src = '';
+        imgZoom.classList.remove('galeria-foto-pronta');
+        imgZoom.removeAttribute('src');
+        document.getElementById('galeria-carregando')?.classList.add('hidden');
         vidPlayer.classList.remove('hidden');
         vidPlayer.src = item.url;
         vidPlayer.play().catch(() => {});
@@ -1508,11 +1571,10 @@ function fecharModalSuave(modalId) {
         if (vidPlayer) {
           vidPlayer.pause();
           vidPlayer.classList.add('hidden');
-          vidPlayer.src = '';
+          vidPlayer.removeAttribute('src');
         }
         imgZoom.classList.remove('hidden');
-        imgZoom.src = item.url;
-        reiniciarFadeGaleria(imgZoom);
+        trocarFotoVisualizador(item.url);
       }
       document.getElementById('galeria-contador-fotos').innerText = `${indiceGaleriaModal + 1}/${midiasGaleriaModal.length}`;
       const variasMidias = midiasGaleriaModal.length > 1;
@@ -1581,6 +1643,13 @@ function fecharModalSuave(modalId) {
 
     function fecharModalGaleria() {
       pararSlideshowGaleria();
+      trocaFotoToken++;
+      const imgZoomFechar = document.getElementById('galeria-img-zoom');
+      if (imgZoomFechar) {
+        imgZoomFechar.classList.remove('galeria-foto-pronta');
+        imgZoomFechar.removeAttribute('src');
+      }
+      document.getElementById('galeria-carregando')?.classList.add('hidden');
       const vidPlayer = document.getElementById('galeria-video-player');
       if (vidPlayer) {
         vidPlayer.pause();
@@ -1599,13 +1668,20 @@ function fecharModalSuave(modalId) {
       const grid = document.getElementById('grid-galeria');
       if (!grid) return;
       grid.innerHTML = '';
+      const coresTamanho = {
+        sm: { ativo: 'bg-emerald-500 text-slate-950', inativo: 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15' },
+        md: { ativo: 'bg-amber-400 text-slate-950', inativo: 'text-amber-600 dark:text-amber-400 hover:bg-amber-400/15' },
+        lg: { ativo: 'bg-violet-500 text-white', inativo: 'text-violet-600 dark:text-violet-400 hover:bg-violet-500/15' }
+      };
       ['sm', 'md', 'lg'].forEach(size => {
         const b = document.getElementById(`btn-gal-${size}`);
         if (!b) return;
-        b.className = (size === galeriaGridSize)
-          ? "px-2 py-1 text-[11px] rounded transition font-bold bg-sky-500 text-slate-950 shadow-sm"
-          : "px-2 py-1 text-[11px] rounded transition font-medium text-slate-500 dark:text-slate-400 hover:text-sky-500";
+        b.className = "px-2 py-1 text-[11px] rounded transition " + (size === galeriaGridSize
+          ? "font-bold shadow-sm " + coresTamanho[size].ativo
+          : "font-semibold " + coresTamanho[size].inativo);
       });
+      const selectOrdem = document.getElementById('galeria-ordem');
+      if (selectOrdem && selectOrdem.value !== ordemGaleria) selectOrdem.value = ordemGaleria;
 
       if (galeriaGridSize === 'sm') {
         grid.className = "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-1.5 sm:gap-2";
@@ -1633,9 +1709,24 @@ function fecharModalSuave(modalId) {
         return;
       }
       const larguraMiniatura = { sm: 240, md: 400, lg: 640 }[galeriaGridSize] || 400;
+      const totalPorRelogio = {};
+      if (ordemGaleria === 'relogio') {
+        midias.forEach(m => { totalPorRelogio[m.relogioId] = (totalPorRelogio[m.relogioId] || 0) + 1; });
+      }
+      let relogioAnterior = null;
       grid.innerHTML = midias.map((m, idx) => {
+        let cabecalho = '';
+        if (ordemGaleria === 'relogio' && m.relogioId !== relogioAnterior) {
+          relogioAnterior = m.relogioId;
+          const total = totalPorRelogio[m.relogioId] || 0;
+          cabecalho = `<div class="col-span-full flex items-baseline gap-2 pt-2 first:pt-0">
+              <h4 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-100 truncate">${m.marca} ${m.modelo}</h4>
+              <span class="text-[10px] text-slate-400 font-mono flex-shrink-0">${total} ${total === 1 ? 'mídia' : 'mídias'}</span>
+              <span class="flex-1 border-t border-slate-200 dark:border-[#1b2f4d]"></span>
+            </div>`;
+        }
         if (m.tipo === 'foto') {
-          return `
+          return cabecalho + `
             <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
               <img src="${miniatura(m.url, larguraMiniatura)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2">
@@ -1644,7 +1735,7 @@ function fecharModalSuave(modalId) {
               </div>
             </div>`;
         } else {
-          return `
+          return cabecalho + `
             <div class="card-navy rounded-xl overflow-hidden aspect-square relative group cursor-pointer bg-black" data-action="abrirMidiaDaGaleriaFiltrada" data-args='[${idx}]' role="button" tabindex="0">
               <video src="${m.url}" preload="none" playsinline class="w-full h-full object-cover opacity-75"></video>
               <div class="absolute inset-0 flex items-center justify-center">
