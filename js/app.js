@@ -1413,9 +1413,10 @@ function fecharModalSuave(modalId) {
       renderizarGaleria();
     }
 
-    // A data da foto mora no nome do arquivo enviado (ex.: watch-1794185470457-foto_0.jpg)
-    function timestampMidia(url) {
-      const numeros = String(url || '').match(/\d{10,}/g);
+    // Momento em que a peça foi cadastrada (o id carrega esse carimbo: rlg-<número>).
+    // Serve de desempate quando dois relógios entraram na coleção no mesmo dia.
+    function cadastroRelogio(id) {
+      const numeros = String(id || '').match(/\d{10,}/g);
       return numeros ? Math.max(...numeros.map(Number)) : 0;
     }
 
@@ -1438,7 +1439,8 @@ function fecharModalSuave(modalId) {
               modelo: r.modelo,
               relogioId: r.id,
               isCapa: fIdx === 0,
-              ts: timestampMidia(url),
+              dataAquisicao: r.data_compra || '',
+              cadastro: cadastroRelogio(r.id),
               seq: sequencia++
             });
           });
@@ -1451,21 +1453,27 @@ function fecharModalSuave(modalId) {
             modelo: r.modelo,
             relogioId: r.id,
             isCapa: false,
-            ts: timestampMidia(r.video),
+            dataAquisicao: r.data_compra || '',
+            cadastro: cadastroRelogio(r.id),
             seq: sequencia++
           });
         }
       });
+      // "Mais novas/antigas" é pela data de aquisição do relógio (entrada na
+      // coleção), não pela data da foto. Fotos da mesma peça ficam juntas,
+      // na ordem em que foram cadastradas (capa primeiro).
       if (ordemGaleria === 'relogio') {
-        // Agrupa por peça (marca + modelo, A-Z); dentro da peça, mais novas primeiro
         midias.sort((a, b) =>
           `${a.marca} ${a.modelo}`.localeCompare(`${b.marca} ${b.modelo}`, 'pt-BR') ||
-          (b.ts - a.ts) || (a.seq - b.seq));
+          (a.seq - b.seq));
       } else if (ordemGaleria === 'antigas') {
-        midias.sort((a, b) => (a.ts - b.ts) || (a.seq - b.seq));
+        midias.sort((a, b) =>
+          a.dataAquisicao.localeCompare(b.dataAquisicao) ||
+          (a.cadastro - b.cadastro) || (a.seq - b.seq));
       } else {
-        // Padrão: mais novas primeiro
-        midias.sort((a, b) => (b.ts - a.ts) || (a.seq - b.seq));
+        midias.sort((a, b) =>
+          b.dataAquisicao.localeCompare(a.dataAquisicao) ||
+          (b.cadastro - a.cadastro) || (a.seq - b.seq));
       }
       return midias;
     }
