@@ -62,7 +62,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067142157-1-Bulgari1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792067140663-0-Bulgari.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792116018462",
@@ -274,7 +275,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792078123926-1-ciloa1.jpeg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/1792078129119-4-ciloa4.jpeg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1792115285419",
@@ -644,12 +646,11 @@
       "cor_correia": "Prateado",
       "tipo_fecho": "Borboleta",
       "descricao": "Relógio Bulova masculino da coleção Classic com movimento automático, caixa em aço inoxidável e mostrador analógico.",
-      "historia": "Comprado no DutyFree de GRU voltando de Buenos Aires, viagem que fizemos em comemoração do aniversário da Day\nViagem otima, marca o primeiro aniversário dela viajando, somente nos dois\nPrimeiro Relógio de Grife",
+      "historia": "Comprado no DutyFree de GRU voltando de Buenos Aires, viagem que fizemos em comemoração do aniversário da Day\nViagem ótima e marca o primeiro aniversário dela viajando, somente nos dois.\nPrimeiro Relógio de Grife",
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1796962571157-foto_0.jpg"
       ],
-      "video": null,
-      "ordem": 999
+      "video": null
     }
   ],
   "caixas": [
