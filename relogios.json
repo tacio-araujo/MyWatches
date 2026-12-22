@@ -650,7 +650,8 @@
       "fotos": [
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1796962571157-foto_0.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     }
   ],
   "caixas": [
@@ -725,6 +726,16 @@
       "motivo": "Sem Bateria",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/ex-1794280035410-ex_1794280006936.jpg",
       "notas": "Peça importada do AliExpress, pouco uso e pouca durabilidade"
+    },
+    {
+      "id": "ex-1797982768136",
+      "marca": "Rewards VIP",
+      "modelo": "RD8101",
+      "movimento": "Quartzo",
+      "anoSaida": "2026",
+      "motivo": "Venda",
+      "foto": "",
+      "notas": "- Compra por empolgação no início da Coleção\n- Bonito mas muito grande no pulso\n- Vendido para o Jonathan"
     }
   ],
   "presentes_dados": [
