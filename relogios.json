@@ -614,7 +614,41 @@
       "descricao": "Relógio Bulova masculino da coleção Classic com movimento automático, caixa em aço inoxidável e mostrador analógico.",
       "historia": "Comprado no DutyFree de GRU voltando de Buenos Aires, viagem que fizemos em comemoração do aniversário da Day\nViagem ótima e marca o primeiro aniversário dela viajando, somente nos dois.\nPrimeiro Relógio de Grife",
       "fotos": [
-        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1796962571157-foto_0.jpg"
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1796962571157-foto_0.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174582644-foto_1.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174587315-foto_2.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174589248-foto_3.jpg"
+      ],
+      "video": null
+    },
+    {
+      "id": "rlg-1798174553184",
+      "marca": "Technos",
+      "modelo": "2115NAQ/1P",
+      "tipo": "Analógico",
+      "tipo_aquisicao": "presente",
+      "selos": [],
+      "data_compra": "2026-12-24",
+      "valor": 299,
+      "origem": "Éderson",
+      "prestigio": 3,
+      "afeto": 5,
+      "valor_rating": 2,
+      "calibre": "Miyota 2115",
+      "cor_mostrador": "Preto e Amarelo",
+      "diametro": "42mm",
+      "cor_caixa": "Aço",
+      "cor_bisel": "Aço",
+      "material_correia": "Aço",
+      "tipo_correia": "Bracelete",
+      "cor_correia": "Aço",
+      "tipo_fecho": "Fecho",
+      "descricao": "Relógio Technos da linha Militar com movimento quartzo cal. 2115.",
+      "historia": "Presente de amigo secreto no Natal de 2026",
+      "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174592059-foto_0.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174594098-foto_1.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174595728-foto_2.jpg"
       ],
       "video": null
     }
