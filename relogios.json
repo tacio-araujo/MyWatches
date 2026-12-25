@@ -652,6 +652,42 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174594098-foto_1.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174595728-foto_2.jpg"
       ],
+      "video": null,
+      "ordem": 999
+    },
+    {
+      "id": "rlg-1798175330297",
+      "marca": "Nibosi",
+      "modelo": "Nemesis",
+      "tipo": "Masculino",
+      "tipo_aquisicao": "presente",
+      "selos": [],
+      "data_compra": "2026-12-25",
+      "valor": 279,
+      "origem": "Day",
+      "prestigio": 3,
+      "afeto": 5,
+      "valor_rating": 2,
+      "calibre": "Quartzo / Sunon PE46",
+      "cor_mostrador": "Marrom",
+      "diametro": "42mm",
+      "cor_caixa": "Marrom",
+      "cor_bisel": "",
+      "material_correia": "Borracha",
+      "tipo_correia": "Correia",
+      "cor_correia": "Marrom",
+      "tipo_fecho": "Fecho",
+      "descricao": "Tamanho da caixa\n42 mm\ndiâmetro do relógio\nEspessura\n11 mm\naltura no pulso\nLargura da pulseira\n21 mm\nde uma borda à outra\nComprimento da pulseira\n23 cm\najustável ao seu pulso\nMaterial da caixa\nAço inoxidável\n316L\nPulseira\nBorracha\nfivela de aço\nVidro\nMineral Hardlex\nendurecido\nMovimento\nQuartzo\ncalibre Sunon PE46\nFunções\nData automática\nhoras, minutos e segundos\nResistência à água\n3 ATM - 30M",
+      "historia": "Presente de Natal 2026",
+      "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175338529-foto_0.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175340585-foto_1.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175343672-foto_2.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175345828-foto_3.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175347835-foto_4.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175350157-foto_5.jpg",
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175352491-foto_6.jpg"
+      ],
       "video": null
     }
   ],
