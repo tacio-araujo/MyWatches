@@ -586,7 +586,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161606417-foto_4.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1794161604800-foto_2.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1796962414874",
@@ -618,7 +619,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174587315-foto_2.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174589248-foto_3.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1798174553184",
@@ -650,7 +652,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174594098-foto_1.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174595728-foto_2.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1798175330297",
@@ -685,7 +688,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175350157-foto_5.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798175352491-foto_6.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     }
   ],
   "caixas": [
@@ -782,7 +786,7 @@
       "ocasiao": "Amigo Secreto",
       "data": "2026-12-25",
       "valor": 116,
-      "status": "a_entregar",
+      "status": "entregue",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211254198-pd_1797210861464.jpg",
       "notas": "Escolhido por ele, para amigo secreto, por conta do valor baixo, adicionei mais 1 na compra"
     },
@@ -795,7 +799,7 @@
       "ocasiao": "Natal",
       "data": "2026-12-25",
       "valor": 134,
-      "status": "a_entregar",
+      "status": "entregue",
       "foto": "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/presente-1797211257351-pd_1797211234405.jpg",
       "notas": "Comprado na BlackFriday, adicionei esse relógio para acrescentar ao amigo secreto/presente de Natal"
     },
