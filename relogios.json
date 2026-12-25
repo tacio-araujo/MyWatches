@@ -618,6 +618,35 @@
       ],
       "video": null,
       "ordem": 999
+    },
+    {
+      "id": "rlg-1798164829549",
+      "marca": "Nibosi",
+      "modelo": "Nemesis",
+      "tipo": "Masculino",
+      "tipo_aquisicao": "presente",
+      "selos": [],
+      "data_compra": "2026-12-24",
+      "valor": 279,
+      "origem": "Day",
+      "prestigio": 4,
+      "afeto": 5,
+      "valor_rating": 2,
+      "calibre": "Quartzo",
+      "cor_mostrador": "Marrom",
+      "diametro": "42mm",
+      "cor_caixa": "Marrom",
+      "cor_bisel": "",
+      "material_correia": "Borracha",
+      "tipo_correia": "Texturizada",
+      "cor_correia": "Marrom",
+      "tipo_fecho": "Fivela",
+      "descricao": "Relógio Nibosi Masculino Nemesis",
+      "historia": "Presente de Natal 2026",
+      "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798164838231-foto_0.jpg"
+      ],
+      "video": null
     }
   ],
   "caixas": [
