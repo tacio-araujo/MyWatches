@@ -619,7 +619,8 @@
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174587315-foto_2.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174589248-foto_3.jpg"
       ],
-      "video": null
+      "video": null,
+      "ordem": 999
     },
     {
       "id": "rlg-1798174553184",
@@ -644,8 +645,9 @@
       "cor_correia": "Aço",
       "tipo_fecho": "Fecho",
       "descricao": "Relógio Technos da linha Militar com movimento quartzo cal. 2115.",
-      "historia": "Presente de amigo secreto no Natal de 2026",
+      "historia": "Presente de Amigo Secreto no Natal de 2026",
       "fotos": [
+        "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174792737-foto_0.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174592059-foto_0.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174594098-foto_1.jpg",
         "https://raw.githubusercontent.com/tacio-araujo/MyWatches/main/images/watch-1798174595728-foto_2.jpg"
